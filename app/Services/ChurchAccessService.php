@@ -147,8 +147,24 @@ class ChurchAccessService
     }
 
     /**
+     * Type d'église requis pour un rôle de pasteur. Un groupe pasteur doit
+     * être assigné à un GROUP, un pasteur de sous-groupe à un SUB_GROUP, etc.
+     * Les autres rôles (STAFF, SUPER_ADMIN) acceptent tout type accessible.
+     */
+    public function requiredChurchTypeForRole(string $role): ?ChurchType
+    {
+        return match ($role) {
+            RoleName::GROUP_PASTOR->value => ChurchType::GROUP,
+            RoleName::SUBGROUP_PASTOR->value => ChurchType::SUB_GROUP,
+            RoleName::LOCAL_PASTOR->value => ChurchType::LOCAL,
+            default => null,
+        };
+    }
+
+    /**
      * Vérifie l'attribution complète : chaque rôle doit être gérable par
-     * l'acteur et l'église cible doit entrer dans son périmètre.
+     * l'acteur, l'église cible doit entrer dans son périmètre ET correspondre
+     * au niveau hiérarchique du rôle.
      *
      * @param  array<int, string>  $roles
      */
@@ -158,10 +174,36 @@ class ChurchAccessService
             return false;
         }
 
+        $requiredTypes = [];
+
         foreach ($roles as $role) {
             if (! $this->canManageUser($actor, $role)) {
                 return false;
             }
+
+            $type = $this->requiredChurchTypeForRole($role);
+
+            if ($type !== null) {
+                $requiredTypes[$type->value] = $type;
+            }
+        }
+
+        // Des rôles de niveaux différents ne peuvent pas partager la même
+        // église assignée.
+        if (count($requiredTypes) > 1) {
+            return false;
+        }
+
+        $target = Church::query()->find($targetChurchId);
+
+        if (! $target) {
+            return false;
+        }
+
+        $requiredType = array_values($requiredTypes)[0] ?? null;
+
+        if ($requiredType !== null && $target->type !== $requiredType) {
+            return false;
         }
 
         return $this->canModifyChurchData($actor, $targetChurchId);

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Schemas;
 
+use App\Enums\ChurchType;
 use App\Enums\RoleName;
 use App\Models\Church;
 use App\Models\Role;
@@ -60,6 +61,7 @@ class UserForm
                     ->label('Rôles')
                     ->options($roleOptions)
                     ->multiple()
+                    ->live()
                     ->required()
                     ->rules([
                         fn (Get $get): \Closure => function (string $attribute, mixed $value, callable $fail) use ($actor, $get): void {
@@ -82,7 +84,29 @@ class UserForm
                     ]),
                 Select::make('assigned_church_id')->selectablePlaceholder(false)
                     ->label('Église assignée')
-                    ->options($churchOptions)
+                    ->options(function (Get $get) use ($access, $actor, $churchOptions): array {
+                        $roles = collect((array) $get('roles'))
+                            ->map(fn (mixed $role): ?string => is_numeric($role)
+                                ? Role::find((int) $role)?->name
+                                : (is_string($role) && $role !== '' ? $role : null))
+                            ->filter()
+                            ->values()
+                            ->all();
+                        $types = collect($roles)
+                            ->map(fn (string $role): ?ChurchType => $access->requiredChurchTypeForRole($role))
+                            ->filter()
+                            ->unique()
+                            ->values();
+
+                        if (! $actor || $types->count() !== 1) {
+                            return $churchOptions;
+                        }
+
+                        return $access->accessibleChurches($actor)
+                            ->filter(fn (Church $church): bool => $church->type === $types->first())
+                            ->pluck('name', 'id')
+                            ->all();
+                    })
                     ->default(fn (): ?int => $access->defaultChurchId($actor))
                     ->searchable()
                     ->required(),

@@ -20,7 +20,9 @@ class UserRoleAssignmentTest extends TestCase
     use RefreshDatabase;
 
     private Church $group;
+
     private Church $sub;
+
     private Church $local;
 
     protected function setUp(): void
@@ -132,6 +134,31 @@ class UserRoleAssignmentTest extends TestCase
         }
     }
 
+    public function test_pastor_roles_require_their_hierarchical_church_type(): void
+    {
+        $admin = User::role(RoleName::SUPER_ADMIN->value)->firstOrFail();
+
+        foreach ([
+            [RoleName::GROUP_PASTOR, $this->local],
+            [RoleName::SUBGROUP_PASTOR, $this->local],
+            [RoleName::LOCAL_PASTOR, $this->sub],
+        ] as [$role, $church]) {
+            $this->actingAs($admin, 'sanctum')
+                ->postJson('/api/users', $this->payload($role->value, $church))
+                ->assertForbidden();
+        }
+
+        foreach ([
+            [RoleName::GROUP_PASTOR, $this->group],
+            [RoleName::SUBGROUP_PASTOR, $this->sub],
+            [RoleName::LOCAL_PASTOR, $this->local],
+        ] as [$role, $church]) {
+            $this->actingAs($admin, 'sanctum')
+                ->postJson('/api/users', $this->payload($role->value, $church))
+                ->assertCreated();
+        }
+    }
+
     public function test_super_admin_can_assign_every_role(): void
     {
         $admin = User::role(RoleName::SUPER_ADMIN->value)->firstOrFail();
@@ -177,5 +204,26 @@ class UserRoleAssignmentTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertDatabaseHas('users', ['email' => 'personnel-test@example.test']);
+    }
+
+    public function test_filament_rejects_a_group_pastor_assigned_to_a_local_church(): void
+    {
+        Mail::fake();
+        $admin = User::role(RoleName::SUPER_ADMIN->value)->firstOrFail();
+
+        Livewire::actingAs($admin)
+            ->test(CreateUser::class)
+            ->fillForm([
+                'name' => 'Pasteur groupe invalide',
+                'email' => 'pasteur-groupe-invalide@example.test',
+                'password' => 'azerty123',
+                'roles' => [RoleName::GROUP_PASTOR->value],
+                'assigned_church_id' => $this->local->id,
+                'is_active' => true,
+            ])
+            ->call('create')
+            ->assertHasErrors(['data.roles']);
+
+        $this->assertDatabaseMissing('users', ['email' => 'pasteur-groupe-invalide@example.test']);
     }
 }

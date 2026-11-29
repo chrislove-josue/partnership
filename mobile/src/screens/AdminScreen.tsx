@@ -82,6 +82,21 @@ function editableChurchTypes(user: User | null, currentType?: string | null) {
     : CHURCH_TYPE_OPTIONS;
 }
 
+const REQUIRED_CHURCH_TYPE: Record<string, string> = {
+  GROUP_PASTOR: 'GROUP',
+  SUBGROUP_PASTOR: 'SUB_GROUP',
+  LOCAL_PASTOR: 'LOCAL',
+};
+
+/** Niveau hiérarchique imposé par les rôles sélectionnés (null = libre). */
+function requiredChurchType(roles: string[]): string | null {
+  const types = Array.from(new Set(
+    roles.map((role) => REQUIRED_CHURCH_TYPE[role]).filter((type): type is string => Boolean(type)),
+  ));
+
+  return types.length === 1 ? types[0] : null;
+}
+
 function isPastor(user: User): boolean {
   return PASTOR_ROLES.some((role) => hasRole(user, role));
 }
@@ -164,6 +179,12 @@ export function AdminScreen() {
   }, [load]);
 
   const churchOptions = churches.map((church) => ({ label: church.name, value: String(church.id) }));
+  const assignedChurchType = requiredChurchType(userRoles);
+  const assignedChurchOptions = assignedChurchType
+    ? churches
+        .filter((church) => church.type === assignedChurchType)
+        .map((church) => ({ label: church.name, value: String(church.id) }))
+    : churchOptions;
   const userOptions = users.map((user) => ({ label: user.name, value: String(user.id) }));
   const partnerOptions = partners.map((partner) => ({
     label: partner.full_name ?? `${partner.first_name} ${partner.last_name}`,
@@ -271,12 +292,18 @@ export function AdminScreen() {
     setPhone(record && 'phone' in record ? record.phone ?? '' : '');
     setHandleKc(record && 'handle_kc' in record ? record.handle_kc ?? '' : '');
     setPassword('');
-    setUserRoles(record && 'roles' in record
+    const nextRoles = record && 'roles' in record
       ? record.roles ?? []
-      : section === 'pasteurs' ? ['LOCAL_PASTOR'] : []);
-    setAssignedChurchId(record && 'assigned_church_id' in record && record.assigned_church_id
+      : section === 'pasteurs' ? ['LOCAL_PASTOR'] : [];
+    setUserRoles(nextRoles);
+    const nextAssignedChurchId = record && 'assigned_church_id' in record && record.assigned_church_id
       ? String(record.assigned_church_id)
-      : assignedChurchId);
+      : assignedChurchId;
+    const requiredType = requiredChurchType(nextRoles);
+    const assignedChurch = churches.find((church) => String(church.id) === nextAssignedChurchId);
+    setAssignedChurchId(requiredType && assignedChurch?.type !== requiredType
+      ? churches.find((church) => church.type === requiredType)?.id.toString() ?? ''
+      : nextAssignedChurchId);
     setActive(record && 'is_active' in record ? Boolean(record.is_active) : true);
     setFormOpen(true);
   };
@@ -372,7 +399,15 @@ export function AdminScreen() {
   };
 
   const toggleRole = (role: string, checked: boolean) => {
-    setUserRoles((current) => checked ? [...current, role] : current.filter((item) => item !== role));
+    const nextRoles = checked ? [...userRoles, role] : userRoles.filter((item) => item !== role);
+    setUserRoles(nextRoles);
+
+    const requiredType = requiredChurchType(nextRoles);
+    const currentChurch = churches.find((church) => String(church.id) === assignedChurchId);
+
+    if (requiredType && currentChurch?.type !== requiredType) {
+      setAssignedChurchId(churches.find((church) => church.type === requiredType)?.id.toString() ?? '');
+    }
   };
 
   return (
@@ -638,7 +673,7 @@ export function AdminScreen() {
                     onChange={(checked) => toggleRole(role.name, checked)}
                   />
                 ))}
-                <SelectField label="Église assignée" value={assignedChurchId} options={churchOptions} onChange={setAssignedChurchId} searchable />
+                <SelectField label="Église assignée" value={assignedChurchId} options={assignedChurchOptions} onChange={setAssignedChurchId} searchable />
                 <CheckboxField label="Compte actif" checked={active} onChange={setActive} />
               </>
             ) : null}

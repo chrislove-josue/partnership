@@ -65,6 +65,26 @@ class TmpChurchUpdateDebugTest extends TestCase
         ]);
         dump('group pastor status='.$response->status().' body='.$response->getContent());
 
+        Livewire::actingAs($groupPastor)
+            ->test(EditChurch::class, ['record' => $group->id])
+            ->fillForm(['name' => 'CE SIKECODJI FILAMENT'])
+            ->call('save');
+        dump('filament group pastor errors='.json_encode(Livewire::actingAs($groupPastor)
+            ->test(EditChurch::class, ['record' => $group->id])
+            ->fillForm(['name' => 'CE SIKECODJI FILAMENT'])
+            ->call('save')
+            ->errors()));
+
+        Livewire::actingAs($pastor)
+            ->test(EditChurch::class, ['record' => $local->id])
+            ->fillForm(['name' => 'CE TEST FILAMENT'])
+            ->call('save');
+        dump('filament local pastor errors='.json_encode(Livewire::actingAs($pastor)
+            ->test(EditChurch::class, ['record' => $local->id])
+            ->fillForm(['name' => 'CE TEST FILAMENT'])
+            ->call('save')
+            ->errors()));
+
         $this->assertTrue(true);
     }
 }

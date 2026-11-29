@@ -51,9 +51,35 @@ function availableSections(user: User | null): Array<{ key: Section; label: stri
 
 const PASTOR_ROLES = ['GROUP_PASTOR', 'SUBGROUP_PASTOR', 'LOCAL_PASTOR'];
 const CHURCH_STATUS_MANAGERS = ['GROUP_PASTOR', 'SUBGROUP_PASTOR'];
+const CHURCH_TYPE_OPTIONS = [
+  { label: 'Groupe', value: 'GROUP' },
+  { label: 'Sous-groupe', value: 'SUB_GROUP' },
+  { label: 'Locale', value: 'LOCAL' },
+];
 
 function hasRole(user: User, role: string): boolean {
   return user.role === role || (user.roles ?? []).includes(role);
+}
+
+/** Types qu'un acteur peut enregistrer, avec toujours son type actuel. */
+function editableChurchTypes(user: User | null, currentType?: string | null) {
+  const creatable = user
+    ? hasRole(user, 'SUPER_ADMIN')
+      ? CHURCH_TYPE_OPTIONS.map((option) => option.value)
+      : hasRole(user, 'GROUP_PASTOR')
+        ? ['SUB_GROUP', 'LOCAL']
+        : hasRole(user, 'SUBGROUP_PASTOR')
+          ? ['LOCAL']
+          : []
+    : [];
+
+  const allowed = currentType && !creatable.includes(currentType)
+    ? [...creatable, currentType]
+    : creatable;
+
+  return allowed.length > 0
+    ? CHURCH_TYPE_OPTIONS.filter((option) => allowed.includes(option.value))
+    : CHURCH_TYPE_OPTIONS;
 }
 
 function isPastor(user: User): boolean {
@@ -203,6 +229,23 @@ export function AdminScreen() {
 
   const filteredPastors = filteredUsers.filter(isPastor);
   const userSection = section === 'users' || section === 'pasteurs';
+
+  const churchParentOptions = [
+    { label: 'Aucune', value: '' },
+    ...churches
+      .filter((church) => church.type === 'GROUP' || church.type === 'SUB_GROUP')
+      .filter((church) => !editing || church.id !== editing.id)
+      .map((church) => ({ label: church.name, value: String(church.id) })),
+  ];
+  const currentParentId = editing && 'parent_id' in editing ? editing.parent_id : null;
+  if (currentParentId && !churchParentOptions.some((option) => option.value === String(currentParentId))) {
+    churchParentOptions.push({
+      label: editing && 'parent_name' in editing && editing.parent_name
+        ? `${editing.parent_name} (actuel)`
+        : 'Église parente actuelle',
+      value: String(currentParentId),
+    });
+  }
 
   const resetFilters = () => {
     setSearch('');
@@ -526,11 +569,7 @@ export function AdminScreen() {
                 <SelectField
                   label="Type"
                   value={type}
-                  options={[
-                    { label: 'Groupe', value: 'GROUP' },
-                    { label: 'Sous-groupe', value: 'SUB_GROUP' },
-                    { label: 'Locale', value: 'LOCAL' },
-                  ]}
+                  options={editableChurchTypes(user, editing && 'type' in editing ? String(editing.type) : null)}
                   onChange={(value) => {
                     setType(value);
                     if (value === 'GROUP') setParentId('');
@@ -540,13 +579,7 @@ export function AdminScreen() {
                   <SelectField
                     label="Église parente (groupe ou sous-groupe)"
                     value={parentId}
-                    options={[
-                      { label: 'Aucune', value: '' },
-                      ...churches
-                        .filter((church) => church.type === 'GROUP' || church.type === 'SUB_GROUP')
-                        .filter((church) => !editing || church.id !== editing.id)
-                        .map((church) => ({ label: church.name, value: String(church.id) })),
-                    ]}
+                    options={churchParentOptions}
                     onChange={setParentId}
                     searchable
                   />

@@ -88,13 +88,17 @@ const REQUIRED_CHURCH_TYPE: Record<string, string> = {
   LOCAL_PASTOR: 'LOCAL',
 };
 
-/** Niveau hiérarchique imposé par les rôles sélectionnés (null = libre). */
+/**
+ * Niveau hiérarchique imposé par les rôles sélectionnés (null = libre).
+ * Un pasteur cumule souvent plusieurs rôles : le plus élevé détermine
+ * l'église à laquelle il doit être assigné.
+ */
 function requiredChurchType(roles: string[]): string | null {
-  const types = Array.from(new Set(
-    roles.map((role) => REQUIRED_CHURCH_TYPE[role]).filter((type): type is string => Boolean(type)),
-  ));
+  for (const role of ['GROUP_PASTOR', 'SUBGROUP_PASTOR', 'LOCAL_PASTOR']) {
+    if (roles.includes(role)) return REQUIRED_CHURCH_TYPE[role];
+  }
 
-  return types.length === 1 ? types[0] : null;
+  return null;
 }
 
 function isPastor(user: User): boolean {

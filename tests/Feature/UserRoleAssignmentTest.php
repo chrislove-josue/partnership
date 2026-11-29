@@ -159,6 +159,43 @@ class UserRoleAssignmentTest extends TestCase
         }
     }
 
+    public function test_the_highest_role_decides_the_church_for_multi_role_pastors(): void
+    {
+        $access = app(ChurchAccessService::class);
+        $roles = [
+            RoleName::GROUP_PASTOR->value,
+            RoleName::SUBGROUP_PASTOR->value,
+            RoleName::LOCAL_PASTOR->value,
+        ];
+
+        $this->assertSame(ChurchType::GROUP, $access->requiredChurchTypeForRoles($roles));
+        $this->assertSame(
+            ChurchType::SUB_GROUP,
+            $access->requiredChurchTypeForRoles(array_slice($roles, 1)),
+        );
+
+        $admin = User::role(RoleName::SUPER_ADMIN->value)->firstOrFail();
+        $base = [
+            'name' => 'Pasteur multi-rôles',
+            'password' => 'azerty123',
+            'roles' => $roles,
+        ];
+
+        $this->actingAs($admin, 'sanctum')
+            ->postJson('/api/users', $base + [
+                'email' => 'multi-group@example.test',
+                'assigned_church_id' => $this->group->id,
+            ])
+            ->assertCreated();
+
+        $this->actingAs($admin, 'sanctum')
+            ->postJson('/api/users', $base + [
+                'email' => 'multi-local@example.test',
+                'assigned_church_id' => $this->local->id,
+            ])
+            ->assertForbidden();
+    }
+
     public function test_super_admin_can_assign_every_role(): void
     {
         $admin = User::role(RoleName::SUPER_ADMIN->value)->firstOrFail();

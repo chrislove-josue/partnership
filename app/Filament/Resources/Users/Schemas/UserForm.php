@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Users\Schemas;
 
-use App\Enums\ChurchType;
 use App\Enums\RoleName;
 use App\Models\Church;
 use App\Models\Role;
@@ -92,18 +91,14 @@ class UserForm
                             ->filter()
                             ->values()
                             ->all();
-                        $types = collect($roles)
-                            ->map(fn (string $role): ?ChurchType => $access->requiredChurchTypeForRole($role))
-                            ->filter()
-                            ->unique()
-                            ->values();
+                        $requiredType = $access->requiredChurchTypeForRoles($roles);
 
-                        if (! $actor || $types->count() !== 1) {
+                        if (! $actor || $requiredType === null) {
                             return $churchOptions;
                         }
 
                         return $access->accessibleChurches($actor)
-                            ->filter(fn (Church $church): bool => $church->type === $types->first())
+                            ->filter(fn (Church $church): bool => $church->type === $requiredType)
                             ->pluck('name', 'id')
                             ->all();
                     })

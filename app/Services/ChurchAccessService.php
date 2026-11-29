@@ -162,9 +162,32 @@ class ChurchAccessService
     }
 
     /**
+     * Niveau hiérarchique imposé par un ensemble de rôles. Les pasteurs
+     * cumulent souvent plusieurs rôles (un pasteur de groupe a aussi les
+     * rôles de sous-groupe et de local) : c'est le niveau le plus élevé qui
+     * détermine l'église à laquelle ils doivent être assignés.
+     *
+     * @param  array<int, string>  $roles
+     */
+    public function requiredChurchTypeForRoles(array $roles): ?ChurchType
+    {
+        foreach ([
+            RoleName::GROUP_PASTOR->value,
+            RoleName::SUBGROUP_PASTOR->value,
+            RoleName::LOCAL_PASTOR->value,
+        ] as $role) {
+            if (in_array($role, $roles, true)) {
+                return $this->requiredChurchTypeForRole($role);
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Vérifie l'attribution complète : chaque rôle doit être gérable par
      * l'acteur, l'église cible doit entrer dans son périmètre ET correspondre
-     * au niveau hiérarchique du rôle.
+     * au niveau hiérarchique du rôle dominant.
      *
      * @param  array<int, string>  $roles
      */
@@ -174,24 +197,10 @@ class ChurchAccessService
             return false;
         }
 
-        $requiredTypes = [];
-
         foreach ($roles as $role) {
             if (! $this->canManageUser($actor, $role)) {
                 return false;
             }
-
-            $type = $this->requiredChurchTypeForRole($role);
-
-            if ($type !== null) {
-                $requiredTypes[$type->value] = $type;
-            }
-        }
-
-        // Des rôles de niveaux différents ne peuvent pas partager la même
-        // église assignée.
-        if (count($requiredTypes) > 1) {
-            return false;
         }
 
         $target = Church::query()->find($targetChurchId);
@@ -200,7 +209,7 @@ class ChurchAccessService
             return false;
         }
 
-        $requiredType = array_values($requiredTypes)[0] ?? null;
+        $requiredType = $this->requiredChurchTypeForRoles($roles);
 
         if ($requiredType !== null && $target->type !== $requiredType) {
             return false;

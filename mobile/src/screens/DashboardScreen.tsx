@@ -22,20 +22,14 @@ type Stat = { label: string; value: string; hint: string };
 type CategoryTotal = { name: string; color: string; amount: number; count: number };
 
 /**
- * L’église de groupe cumule les trois rôles : elle est à la fois groupe,
- * sous-groupe et église locale (cas de CE SIKECODJI). Les autres églises
- * conservent le type enregistré dans la base.
+ * Chaque église est comptée une seule fois, selon son type enregistré.
+ * Un groupe n'est pas un sous-groupe supplémentaire : le compacteur
+ * affichait auparavant 3 sous-groupes pour un pasteur qui n'en a que 2.
  */
 function countChurchRoles(churches: Church[]) {
   const roles = { GROUP: 0, SUB_GROUP: 0, LOCAL: 0 };
 
   churches.forEach((church) => {
-    if (church.type === 'GROUP') {
-      roles.GROUP += 1;
-      roles.SUB_GROUP += 1;
-      roles.LOCAL += 1;
-      return;
-    }
     if (church.type in roles) {
       roles[church.type as keyof typeof roles] += 1;
     }
@@ -391,7 +385,7 @@ export function DashboardScreen({ navigation }: { navigation: { navigate: (name:
             </Card>
           </View>
           <Text style={styles.churchNote}>
-            L’église de groupe est aussi comptée comme sous-groupe et comme église locale.
+            Chaque église est comptée selon son type : 2 sous-groupes par groupe.
           </Text>
 
           <SectionTitle>Actions rapides</SectionTitle>

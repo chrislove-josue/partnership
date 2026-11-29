@@ -47,6 +47,7 @@ mobile/FinanceMobile-1.6.0.apk
 mobile/FinanceMobile-1.6.1.apk
 mobile/FinanceMobile-1.6.2.apk
 mobile/FinanceMobile-1.6.3.apk
+mobile/FinanceMobile-1.6.4.apk
 ```
 
 **Les APK livrés restent signés avec la clé de debug** : ils s'installent directement sur Android, mais ne doivent pas être distribués comme release. Aucune clé de production n'est fournie dans ce dépôt et `android/app/debug.keystore` n'est plus versionné.

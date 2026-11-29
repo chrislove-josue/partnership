@@ -9,6 +9,7 @@ use App\Models\Church;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -60,7 +61,7 @@ class ChurchEditingTest extends TestCase
     }
 
     /** @param array<string, mixed> $changes */
-    private function patchChurch(User $actor, Church $church, array $changes = []): \Illuminate\Testing\TestResponse
+    private function patchChurch(User $actor, Church $church, array $changes = []): TestResponse
     {
         return $this->actingAs($actor, 'sanctum')->patchJson("/api/churches/{$church->id}", array_merge([
             'name' => $church->name,

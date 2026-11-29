@@ -186,6 +186,16 @@ class ChurchAccessService
         return in_array($churchType, $role->creatableChurchTypes(), true);
     }
 
+    /**
+     * Une modification conserve toujours le type existant d'une église, même
+     * si l'acteur ne pourrait pas en créer un nouveau de ce type (pasteur de
+     * groupe sur son groupe, pasteur local sur son église locale).
+     */
+    public function canSetChurchType(User $user, ChurchType $churchType, Church $church): bool
+    {
+        return $church->type === $churchType || $this->canCreateChurch($user, $churchType);
+    }
+
     public function canManageChurches(User $user): bool
     {
         return $this->isSuperAdmin($user)

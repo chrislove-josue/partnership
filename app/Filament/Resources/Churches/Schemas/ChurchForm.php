@@ -19,9 +19,15 @@ class ChurchForm
         $access = app(ChurchAccessService::class);
         $hierarchy = app(ChurchHierarchyService::class);
         $actor = Auth::user();
+        $record = $schema->getRecord();
+        $church = $record instanceof Church ? $record : null;
 
+        // Le type déjà enregistré doit rester sélectionnable : un pasteur de
+        // groupe édite son groupe, un pasteur local son église locale, alors
+        // même qu'il ne peut pas créer ce type.
         $typeOptions = collect(ChurchType::cases())
-            ->filter(fn (ChurchType $type) => $actor && $access->canCreateChurch($actor, $type))
+            ->filter(fn (ChurchType $type) => $type === $church?->type
+                || ($actor && $access->canCreateChurch($actor, $type)))
             ->mapWithKeys(fn (ChurchType $type) => [$type->value => $type->label()])
             ->all();
 
@@ -42,7 +48,7 @@ class ChurchForm
 
                 Select::make('parent_id')
                     ->label('Église parente')
-                    ->options(function (Get $get) use ($access, $hierarchy, $actor): array {
+                    ->options(function (Get $get) use ($access, $hierarchy, $actor, $church): array {
                         $type = ChurchType::tryFrom((string) $get('type')) ?? ChurchType::LOCAL;
                         $allowedTypes = $hierarchy->allowedParentTypes($type);
 
@@ -54,14 +60,26 @@ class ChurchForm
                             return [];
                         }
 
-                        $recordId = $get('id');
+                        $recordId = (int) ($get('id') ?? $church?->id ?? 0);
                         $excludedIds = $recordId
-                            ? array_merge([(int) $recordId], Church::query()->find((int) $recordId)?->descendantIds() ?? [])
+                            ? array_merge([$recordId], Church::query()->find($recordId)?->descendantIds() ?? [])
                             : [];
+                        $accessibleIds = $access->accessibleChurchIds($actor);
+                        $currentParentId = $church?->parent_id;
+                        $allowedTypeValues = array_map(fn (ChurchType $t): string => $t->value, $allowedTypes);
 
                         return Church::query()
-                            ->whereIn('id', $access->accessibleChurchIds($actor))
-                            ->whereIn('type', array_map(fn (ChurchType $t): string => $t->value, $allowedTypes))
+                            ->where(function ($query) use ($accessibleIds, $allowedTypeValues, $currentParentId): void {
+                                $query->where(fn ($q) => $q
+                                    ->whereIn('id', $accessibleIds)
+                                    ->whereIn('type', $allowedTypeValues));
+
+                                // Le parent actuel reste visible même s'il est
+                                // au-dessus du périmètre accessible de l'acteur.
+                                if ($currentParentId !== null) {
+                                    $query->orWhere('id', $currentParentId);
+                                }
+                            })
                             ->when($excludedIds !== [], fn ($query) => $query->whereNotIn('id', $excludedIds))
                             ->orderBy('name')
                             ->pluck('name', 'id')

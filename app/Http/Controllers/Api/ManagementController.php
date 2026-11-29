@@ -57,29 +57,42 @@ class ManagementController extends Controller
         Gate::authorize('update', $church);
 
         $data = $this->validateChurch($request, $church);
+        $hierarchy = app(ChurchHierarchyService::class);
+
+        $newType = $church->type;
+        $typeChanged = false;
 
         if (isset($data['type'])) {
-            $type = ChurchType::from($data['type']);
+            // Rule::enum valide une chaîne : la conversion n'a lieu qu'ici.
+            $newType = ChurchType::from($data['type']);
+            $typeChanged = $newType !== $church->type;
 
-            if (! $this->access->canCreateChurch($request->user(), $type)) {
+            if (! $this->access->canSetChurchType($request->user(), $newType, $church)) {
                 abort(403, 'Vous ne pouvez pas définir ce type d’église.');
             }
 
-            $data['type'] = $type;
+            $data['type'] = $newType;
         }
 
-        $hierarchy = app(ChurchHierarchyService::class);
+        $parentId = array_key_exists('parent_id', $data)
+            ? ($data['parent_id'] === null ? null : (int) $data['parent_id'])
+            : $church->parent_id;
+        $parentChanged = $parentId !== $church->parent_id;
 
-        if ($hierarchy->wouldCreateCycle($church, isset($data['parent_id']) ? (int) $data['parent_id'] : null)) {
+        $data['parent_id'] = $parentId;
+
+        if ($hierarchy->wouldCreateCycle($church, $parentId)) {
             return response()->json(['message' => 'Une église ne peut pas avoir une de ses descendantes comme parente.'], 422);
         }
 
-        $newType = isset($data['type']) ? ChurchType::from($data['type']) : $church->type;
-        $parentId = array_key_exists('parent_id', $data) ? $data['parent_id'] : $church->parent_id;
-        $parent = $parentId ? Church::query()->find((int) $parentId) : null;
+        // Une structure importée peut être ancienne : ne pas bloquer la simple
+        // modification du nom ou du responsable par une hiérarchie inchangée.
+        if ($typeChanged || $parentChanged) {
+            $parent = $parentId !== null ? Church::query()->find($parentId) : null;
 
-        if (! $hierarchy->isAllowedParent($newType, $parent)) {
-            return response()->json(['message' => $hierarchy->parentErrorMessage($newType, $parent)], 422);
+            if (! $hierarchy->isAllowedParent($newType, $parent)) {
+                return response()->json(['message' => $hierarchy->parentErrorMessage($newType, $parent)], 422);
+            }
         }
 
         $church->update($data);
@@ -398,6 +411,12 @@ class ManagementController extends Controller
     private function validateChurch(Request $request, ?Church $church = null): array
     {
         $churchIds = $this->access->accessibleChurchIds($request->user());
+
+        // Le parent actuel reste modifiable même lorsqu'il est hors du
+        // périmètre de lecture (pasteur d'une église locale, par exemple).
+        if ($church?->parent_id !== null) {
+            $churchIds[] = (int) $church->parent_id;
+        }
 
         return $request->validate([
             'name' => ['required', 'string', 'max:255', $church

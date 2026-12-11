@@ -33,9 +33,10 @@ php artisan legacy:import --force  # import PostgreSQL → MySQL (destructif, id
 - `php artisan serve` seul écoute sur `127.0.0.1` : injoignable depuis un téléphone. Pour le LAN : `--host=0.0.0.0 --port=8000`. Si `127.0.0.1:8000` est occupé par un autre projet, lier l'IP LAN courante : `php artisan serve --host=<IP> --port=8000` (vérifier avec `Get-NetTCPConnection -State Listen -LocalPort 8000`). Règle firewall « Laravel 8000 » déjà présente.
 - Un serveur lancé en tâche de fond OpenCode est interrompu au bout de 120 s : le détacher avec `Start-Process` s'il doit persister.
 - Depuis le téléphone : `http://<IP_PC>:8000/api`. `/api` seul renvoie 404 (normal). L'IP Wi-Fi doit être revérifiée après chaque changement de réseau.
-- Expo : `cd mobile && npm.cmd start -- --host lan --port 19000`, avec `EXPO_PUBLIC_API_URL` dans `mobile/.env` (copier `mobile/.env.example`).
+- Expo : `cd mobile && npm.cmd start -- --host lan --port 19000`. L'adresse de l'API est fixe (`https://st.tdscloud.cloud/api` dans `mobile/src/api/client.ts`), plus de champ de configuration ni de variable `.env`.
 
 ## Mobile (si modifié)
 - La release Gradle exige `ANDROID_KEYSTORE_FILE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEYALIAS`, `ANDROID_KEYPASSWORD` : aucun repli silencieux sur la signature debug.
 - Version à synchroniser dans `mobile/app.json`, `mobile/package.json` et `mobile/android/app/build.gradle` ; `expo prebuild` remet `versionCode` à 1.
+- Publication sur le site : copier `mobile/FinanceMobile-<version>.apk` dans `public/downloads/`. Le widget `App\Filament\Widgets\MobileAppDownload` ajoute sur le tableau de bord un bouton de téléchargement et sélectionne automatiquement la version la plus récente (comparaison `version_compare`), sans modification de code.
 - Vérification back-end : `php artisan test --filter=MobileApiTest`, `--filter=MobileImportApiTest`, `--filter=LoginHistoryTest`, puis `npm.cmd run typecheck`.

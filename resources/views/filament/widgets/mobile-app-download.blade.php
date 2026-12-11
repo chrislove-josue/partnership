@@ -8,7 +8,7 @@
         @if ($available)
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p class="text-sm text-gray-600 dark:text-gray-300">
-                    Version {{ $version }} · {{ $size }} · mise à jour le {{ $updatedAt }}
+                    Dernière version {{ $version }} · {{ $size }} · mise à jour le {{ $updatedAt }}
                 </p>
 
                 <x-filament::button
@@ -20,6 +20,10 @@
                     Télécharger l’application
                 </x-filament::button>
             </div>
+
+            <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">
+                Sur Android, autorisez l’installation depuis votre navigateur si le téléphone le demande.
+            </p>
         @else
             <p class="text-sm text-gray-600 dark:text-gray-300">
                 L’application mobile sera bientôt disponible au téléchargement.

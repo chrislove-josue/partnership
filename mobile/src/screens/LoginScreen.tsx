@@ -1,47 +1,25 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Image, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useAuth } from '../context/AuthContext';
-import { getApiUrl, getErrorMessage } from '../api/client';
+import { getErrorMessage } from '../api/client';
 import { AppFooter, colors, PrimaryButton, TextField } from '../components/ui';
 
 export function LoginScreen() {
-  const { login, apiUrl, configureApiUrl } = useAuth();
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [serverUrl, setServerUrl] = useState(apiUrl);
-  const [serverSaved, setServerSaved] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    setServerUrl(apiUrl);
-  }, [apiUrl]);
-
-  const applyServer = async () => {
-    setError('');
-    try {
-      await configureApiUrl(serverUrl);
-      setServerSaved(true);
-    } catch {
-      setError('Adresse de l’API invalide. Utilisez une URL HTTPS.');
-    }
-  };
 
   const submit = async () => {
     setError('');
     setLoading(true);
     try {
-      // L'adresse saisie est appliquée avant la connexion, même si l'utilisateur
-      // n'a pas touché le bouton « Utiliser cette adresse ».
-      if (serverUrl.trim() !== getApiUrl()) {
-        await configureApiUrl(serverUrl);
-        setServerSaved(true);
-      }
       await login(email.trim(), password);
     } catch (caught) {
-      setError(getErrorMessage(caught, 'Connexion impossible. Vérifiez l’adresse de l’API et vos identifiants.'));
+      setError(getErrorMessage(caught, 'Connexion impossible. Vérifiez vos identifiants.'));
     } finally {
       setLoading(false);
     }
@@ -65,20 +43,6 @@ export function LoginScreen() {
         <View style={styles.form}>
           <Text style={styles.title}>Connexion</Text>
           <Text style={styles.help}>Utilisez votre email et votre mot de passe pour acceder à votre espace de gestion en toute sécurité.</Text>
-          <TextField
-            label="Adresse du serveur"
-            value={serverUrl}
-            onChangeText={(value) => {
-              setServerUrl(value);
-              setServerSaved(false);
-            }}
-            placeholder="https://exemple.fr/api"
-          />
-          <Pressable style={styles.serverButton} onPress={() => void applyServer()}>
-            <Text style={styles.serverButtonText}>
-              {serverSaved ? 'Adresse enregistrée ✓' : 'Utiliser cette adresse'}
-            </Text>
-          </Pressable>
           <TextField
             label="Adresse email"
             value={email}
@@ -133,7 +97,5 @@ const styles = StyleSheet.create({
   help: { fontSize: 13, color: colors.muted, marginBottom: 18 },
   error: { color: colors.red, marginBottom: 12, fontSize: 14 },
   passwordVisibilityToggle: { padding: 4 },
-  serverButton: { alignSelf: 'flex-start', marginBottom: 16 },
-  serverButtonText: { color: colors.blue, fontWeight: '700', fontSize: 13 },
   footer: { width: '100%', marginTop: 16, marginBottom: 24 },
 });

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { api, getErrorMessage, normalizeApiUrl } from '../api/client';
+import { api, getErrorMessage } from '../api/client';
 import { formatSessionDate } from '../api/session';
 import type { User } from '../api/types';
 import { useAuth } from '../context/AuthContext';
@@ -19,7 +19,7 @@ import {
 } from '../components/ui';
 
 export function ProfileScreen() {
-  const { user, session, refreshUser, logout, apiUrl, canConfigureApiUrl, updateApiUrl } = useAuth();
+  const { user, session, refreshUser, logout } = useAuth();
   const navigation = useNavigation<any>();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -33,12 +33,6 @@ export function ProfileScreen() {
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [currentPassword, setCurrentPassword] = useState('');
-  const [serverUrl, setServerUrl] = useState(apiUrl);
-  const [proposedApiUrl, setProposedApiUrl] = useState('');
-
-  useEffect(() => {
-    setServerUrl(apiUrl);
-  }, [apiUrl]);
 
   useEffect(() => {
     if (user) {
@@ -84,9 +78,6 @@ export function ProfileScreen() {
       }
 
       await api<{ user: User }>('/profile', { method: 'PATCH', body });
-      if (canConfigureApiUrl && serverUrl !== apiUrl) {
-        await updateApiUrl(serverUrl);
-      }
       await refreshUser();
       setPassword('');
       setConfirmation('');

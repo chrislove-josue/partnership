@@ -1,7 +1,10 @@
 import { saveToDownloads } from '../native/mediaStore';
 
-/** Erreur réseau : l'APK fonctionne exclusivement avec la base de données distante. */
-const DEFAULT_API_URL = process.env.EXPO_PUBLIC_API_URL ?? '';
+/**
+ * Adresse fixe de l'API : elle n'est plus configurable depuis l'application.
+ * Toutes les requêtes de l'APK pointent vers ce serveur.
+ */
+const DEFAULT_API_URL = 'https://st.tdscloud.cloud/api';
 
 const INVALID_API_URL_MESSAGE =
   'Adresse de l’API invalide. Utilisez une URL HTTPS ; le trafic en clair n’est autorisé que sur le réseau local (IP privée ou nom se terminant par .local).';
@@ -72,23 +75,9 @@ export function normalizeApiUrl(value: string): string {
   return parsed.toString().replace(/\/+$/, '');
 }
 
-function initialApiUrl(): string {
-  try {
-    return normalizeApiUrl(DEFAULT_API_URL);
-  } catch {
-    // Une variable d'environnement invalide ne doit pas empêcher le démarrage.
-    return '';
-  }
-}
-
-let apiUrl = initialApiUrl();
+const apiUrl = normalizeApiUrl(DEFAULT_API_URL);
 
 export function getApiUrl(): string {
-  return apiUrl;
-}
-
-export function setApiUrl(url: string): string {
-  apiUrl = normalizeApiUrl(url);
   return apiUrl;
 }
 

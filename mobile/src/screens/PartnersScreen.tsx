@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { defaultLocalChurchId } from '../utils/church';
 import { FilterCard } from '../components/FilterCard';
 import { SecondaryButton } from '../components/ui';
-import type { Cellule, Church, Partner } from '../api/types';
+import type { Cellule, Church, Donation, Partner } from '../api/types';
 import { ImportExportCard } from '../components/ImportExportCard';
 import {
   Badge,
@@ -21,6 +21,7 @@ import {
   LoadingView,
   PrimaryButton,
   Screen,
+  SectionTitle,
   SelectField,
   TextField,
 } from '../components/ui';

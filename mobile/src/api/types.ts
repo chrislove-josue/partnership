@@ -53,6 +53,13 @@ export interface Partner {
   handle_kc?: string | null;
   address?: string | null;
   birthdate?: string | null;
+  gender?: 'M' | 'F' | null;
+  gender_label?: string | null;
+  marriage_anniversary?: string | null;
+  baptized?: boolean;
+  baptism_date?: string | null;
+  basic_school_status?: 'en_cours' | 'diplome' | null;
+  basic_school_status_label?: string | null;
   church_id: number;
   church?: string | null;
   cellule_id?: number | null;

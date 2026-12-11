@@ -460,11 +460,18 @@ class ManagementController extends Controller
         return $request->validate([
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
-            'email' => ['nullable', 'email', 'max:255', $ignore('email')],
-            'phone' => ['nullable', 'string', 'max:255', $ignore('phone')],
+            // Plusieurs partenaires d'une même famille peuvent partager le
+            // même email ou le même téléphone : aucune contrainte d'unicité.
+            'email' => ['nullable', 'email', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:255'],
             'handle_kc' => ['nullable', 'string', 'max:255', $ignore('handle_kc')],
             'address' => ['nullable', 'string', 'max:255'],
             'birthdate' => ['nullable', 'date'],
+            'gender' => ['nullable', Rule::in(array_keys(Partner::GENDERS))],
+            'marriage_anniversary' => ['nullable', 'date'],
+            'baptized' => ['nullable', 'boolean'],
+            'baptism_date' => ['nullable', 'date', Rule::requiredIf(fn (): bool => $request->boolean('baptized'))],
+            'basic_school_status' => ['nullable', Rule::in(array_keys(Partner::BASIC_SCHOOL_STATUSES))],
             'church_id' => ['required', 'integer', Rule::in($churchIds)],
             'cellule_id' => ['nullable', 'integer', Rule::exists('cellules', 'id')->where('church_id', $churchId)],
         ], [

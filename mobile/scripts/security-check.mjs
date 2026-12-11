@@ -158,32 +158,21 @@ check('F5 : validation stricte de l\'URL de l\'API', () => {
     "parsed.hash = ''",
     'normalizeApiUrl',
     '__DEV__',
+    'https://st.tdscloud.cloud/api',
   ]) {
     assert.ok(client.includes(expected), `validation manquante : ${expected}`);
   }
   assert.ok(!/message:\s*text/.test(client), 'parseResponse renvoie encore le texte brut');
   assert.ok(/status >= 500/.test(client), 'les erreurs 5xx ne sont pas figées');
   const auth = read('src/context/AuthContext.tsx');
-  assert.ok(/setApiUrl\(storedUrl\)/.test(auth), 'l\'URL stockée n\'est pas revalidée au démarrage');
-  assert.ok(/deleteItemAsync\(API_URL_KEY\)/.test(auth), 'une URL stockée invalide n\'est pas supprimée');
+  assert.ok(!/API_URL_KEY/.test(auth), 'une adresse d\'API est encore stockée sur l\'appareil');
+  assert.ok(!/setApiUrl\(/.test(auth), 'l\'adresse de l\'API est encore modifiable');
 });
 
-check('F5 : le serveur ne peut pas imposer l\'URL de l\'API', () => {
-  assert.ok(
-    !/updateApiUrl\s*\(\s*response\s*\.\s*api_url\s*\)/.test(sourceText),
-    'response.api_url est appliquée automatiquement',
-  );
-  assert.ok(!/updateApiUrl\s*\([^)]*api_url/.test(sourceText), 'une valeur distante alimente updateApiUrl');
-  const profile = read('src/screens/ProfileScreen.tsx');
-  assert.ok(profile.includes('proposedApiUrl'), 'aucune proposition d\'URL affichée à l\'administrateur');
-  assert.ok(profile.includes('Confirmer l’adresse de l’API'), 'confirmation explicite absente');
-});
-
-check('F5 : le droit de configuration est recalculé depuis /me', () => {
-  const auth = read('src/context/AuthContext.tsx');
-  assert.ok(/isSuperAdmin\(response\.user\)/.test(auth), 'le droit n\'est pas recalculé depuis /me');
-  assert.ok(!/getItemAsync\(LEGACY_ADMIN_DEVICE_KEY\)/.test(auth), 'l\'ancien drapeau est encore lu');
-  assert.ok(!/setItemAsync\(LEGACY_ADMIN_DEVICE_KEY\)/.test(auth), 'l\'ancien drapeau est encore écrit');
+check('F5 : aucune configuration d\'adresse dans l\'application', () => {
+  assert.ok(!/configureApiUrl|updateApiUrl/.test(sourceText), 'la configuration de l\'adresse de l\'API est encore exposée');
+  assert.ok(!/Adresse du serveur/.test(read('src/screens/LoginScreen.tsx')), 'le champ serveur est encore sur l\'écran de connexion');
+  assert.ok(!/Connexion au serveur/.test(read('src/screens/ProfileScreen.tsx')), 'la section serveur est encore dans le profil');
 });
 
 check('F6 : permissions Android minimales', () => {

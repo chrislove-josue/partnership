@@ -90,52 +90,6 @@ export function ProfileScreen() {
     }
   };
 
-  const loadWebApiUrl = async () => {
-    setSaving(true);
-    setError('');
-    setSuccess('');
-    setProposedApiUrl('');
-    try {
-      const response = await api<{ api_url: string }>('/settings/api-url');
-      // Le serveur n'est pas autorisé à changer l'adresse utilisée par l'app :
-      // on la propose seulement à l'administrateur, qui doit la confirmer.
-      const proposal = normalizeApiUrl(response.api_url ?? '');
-      if (!proposal) {
-        throw new Error('Adresse vide.');
-      }
-      setProposedApiUrl(proposal);
-      setSuccess('Adresse proposée par le site web : vérifiez-la avant de l’appliquer.');
-    } catch {
-      setError('L’adresse proposée par le site web est invalide.');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const applyProposedApiUrl = () => {
-    Alert.alert(
-      'Confirmer l’adresse de l’API',
-      `Remplacer l’adresse utilisée par ${proposedApiUrl} ?`,
-      [
-        { text: 'Annuler', style: 'cancel' },
-        {
-          text: 'Appliquer',
-          style: 'destructive',
-          onPress: () => {
-            void updateApiUrl(proposedApiUrl)
-              .then(() => {
-                setServerUrl(proposedApiUrl);
-                setProposedApiUrl('');
-                setSuccess('Adresse de l’API mise à jour.');
-              })
-              .catch((caught: unknown) => {
-                setError(getErrorMessage(caught, 'Adresse de l’API invalide.'));
-              });
-          },
-        },
-      ]);
-  };
-
   const disconnect = () => {
     Alert.alert('Déconnexion', 'Voulez-vous vraiment quitter l’application ?', [
       { text: 'Annuler', style: 'cancel' },
@@ -161,42 +115,6 @@ export function ProfileScreen() {
         <TextField label="Adresse email" value={email} onChangeText={setEmail} keyboardType="email-address" />
         <TextField label="Téléphone" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
         <TextField label="Identifiant KingsChat (handle KC)" value={handleKc} onChangeText={setHandleKc} />
-      </Card>
-
-      <Card>
-        <SectionTitle>Connexion au serveur</SectionTitle>
-        {canConfigureApiUrl ? (
-          <>
-            <TextField
-              label="Adresse de l'API (super administrateur)"
-              value={serverUrl}
-              onChangeText={setServerUrl}
-              placeholder="https://exemple.fr/api"
-            />
-            <Text style={styles.help}>
-              Utilisez une URL HTTPS. Le HTTP n’est accepté en développement que pour localhost et l’émulateur.
-            </Text>
-            <SecondaryButton
-              title="Voir l’adresse configurée sur le site web"
-              onPress={() => void loadWebApiUrl()}
-              disabled={saving}
-            />
-            {proposedApiUrl ? (
-              <>
-                <Text style={styles.help}>Adresse proposée : {proposedApiUrl}</Text>
-                <SecondaryButton
-                  title="Appliquer l’adresse proposée"
-                  onPress={applyProposedApiUrl}
-                  disabled={saving}
-                />
-              </>
-            ) : null}
-          </>
-        ) : (
-          <Text style={styles.help}>
-            Adresse configurée sur cet appareil : {apiUrl}. Seul le super administrateur peut la modifier.
-          </Text>
-        )}
       </Card>
 
       <Card>

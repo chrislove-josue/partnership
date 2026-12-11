@@ -441,7 +441,7 @@ Ou copier simplement le fichier `.apk` sur le téléphone et l’ouvrir.
 
 ### 8.4 Publier l’APK sur le site (bouton de téléchargement)
 
-Le tableau de bord Filament affiche une carte **Application mobile FinanceMobile** avec le bouton **Télécharger l’application**. Un **bouton flottant au milieu à droite** (même style que le bouton d’assistance) reste visible sur toutes les pages du panneau, une fois connecté. Les deux utilisent la dernière version publiée.
+Le tableau de bord Filament affiche une carte **Application mobile FinanceMobile** avec le bouton **Télécharger l’application Mobile**. Un **bouton flottant au milieu à droite** (même style que le bouton d’assistance) reste visible sur toutes les pages du panneau, une fois connecté. Les deux utilisent la dernière version publiée.
 
 Déposer l’APK dans le dossier public du site :
 

@@ -25,7 +25,7 @@ class MobileAppDownloadTest extends TestCase
             ->get('/dashboard')
             ->assertOk()
             ->assertSee('Application mobile FinanceMobile')
-            ->assertSee('Télécharger l’application')
+            ->assertSee('Télécharger l’application Mobile')
             ->assertSee('downloads/FinanceMobile-', false);
     }
 

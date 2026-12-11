@@ -533,6 +533,74 @@
     .support-fab__label { overflow: hidden; text-overflow: ellipsis; }
 }
 
+/* Bouton flottant de téléchargement de l'application mobile (milieu droit) */
+.app-download-fab {
+    position: fixed;
+    right: 1.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 30;
+    display: flex;
+    max-width: calc(100vw - 2.5rem);
+}
+
+.app-download-fab__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: 9999px;
+    background-color: var(--primary-600);
+    box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.3);
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.25;
+    text-decoration: none;
+    transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.app-download-fab__link:hover {
+    background-color: var(--primary-700);
+    transform: translateY(-1px);
+}
+
+.app-download-fab__link:focus-visible {
+    outline: 2px solid var(--primary-300);
+    outline-offset: 2px;
+}
+
+.app-download-fab__icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+}
+
+.app-download-fab__label { white-space: nowrap; }
+
+.dark .app-download-fab__link { background-color: var(--primary-500); }
+.dark .app-download-fab__link:hover { background-color: var(--primary-400); }
+
+@media (max-width: 640px) {
+    .app-download-fab {
+        right: 1rem;
+    }
+
+    .app-download-fab__link {
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0;
+        justify-content: center;
+    }
+
+    .app-download-fab__icon {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    .app-download-fab__label { display: none; }
+}
+
 /* ── Historique de connexion (page Mon compte) ─────────────────────────── */
 .lh-card {
     background: #fff;

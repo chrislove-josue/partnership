@@ -8,7 +8,7 @@
         @if ($available)
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p class="text-sm text-gray-600 dark:text-gray-300">
-                    Dernière version : {{ $version }}    Taille : {{ $size }} · mise à jour le {{ $updatedAt }}
+                    Dernière version : {{ $version }}    Taille : {{ $size }} · mise à jour le {{ $updated_at }}
                 </p>
 
                 <x-filament::button

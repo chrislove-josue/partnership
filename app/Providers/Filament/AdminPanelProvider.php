@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Pages\Auth\EditProfile;
 use App\Filament\Pages\Auth\Login;
 use App\Http\Middleware\Authenticate;
+use App\Support\MobileAppRelease;
 use Filament\Enums\ThemeMode;
 use Filament\Enums\UserMenuPosition;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -32,6 +33,9 @@ class AdminPanelProvider extends PanelProvider
             ->theme(asset('css/filament/admin/theme.css'))
             ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.components.support-fab'))
             ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.components.cookie-consent'))
+            ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.components.mobile-app-fab', [
+                'release' => MobileAppRelease::latest(),
+            ]))
             ->brandName('ChurchManager')
             ->font('Geist', 'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap')
             ->monoFont('Geist Mono', 'https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap')

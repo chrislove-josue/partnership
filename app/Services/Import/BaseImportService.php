@@ -9,6 +9,7 @@ use App\Models\Partner;
 use App\Models\User;
 use App\Services\ChurchAccessService;
 use App\Support\DonationCategoryNames;
+use Illuminate\Support\Collection;
 use RuntimeException;
 
 /** Références partagées par les imports partenaires et dons. */
@@ -64,42 +65,108 @@ abstract class BaseImportService
     }
 
     /**
-     * Partenaire existant reconnu par email, téléphone OU handle KingsChat,
-     * uniquement parmi les églises accessibles à l'acteur.
+     * Partenaire existant reconnu par handle KingsChat (unique), puis par email
+     * et téléphone. Ces deux derniers pouvant être partagés par plusieurs
+     * personnes, un candidat n'est retenu que s'il est identifiable sans
+     * ambiguïté (sinon l'import ne devine pas et laisse la ligne en erreur).
      *
      * @param  array<string, mixed>  $row
      */
     protected function findPartner(User $actor, array $row, ?string $phone = null, ?string $handleKC = null, bool $global = false): ?Partner
     {
-        $conditions = [];
-
-        if (! empty($row['email'])) {
-            $conditions[] = ['column' => 'email', 'value' => mb_strtolower(trim((string) $row['email']))];
-        }
-        if ($phone) {
-            $conditions[] = ['column' => 'phone', 'value' => mb_strtolower($phone)];
-        }
-        if ($handleKC) {
-            $conditions[] = ['column' => 'handle_kc', 'value' => mb_strtolower($handleKC)];
-        }
-
-        if ($conditions === []) {
-            return null;
-        }
-
         $query = Partner::query();
 
         if (! $global) {
             $query->whereIn('church_id', $this->access->accessibleChurchIds($actor));
         }
 
-        return $query
-            ->where(function ($query) use ($conditions): void {
-                foreach ($conditions as $condition) {
-                    $query->orWhereRaw("LOWER({$condition['column']}) = ?", [$condition['value']]);
+        // Le handle KingsChat reste unique : il identifie une personne de façon
+        // sûre, même quand son email ou son téléphone est partagé par sa famille.
+        if ($handleKC) {
+            $partner = (clone $query)
+                ->whereRaw('LOWER(handle_kc) = ?', [mb_strtolower($handleKC)])
+                ->first();
+
+            if ($partner) {
+                return $partner;
+            }
+        }
+
+        $email = ! empty($row['email']) ? mb_strtolower(trim((string) $row['email'])) : null;
+        $phone = $phone !== null ? mb_strtolower($phone) : null;
+
+        if ($email === null && $phone === null) {
+            return null;
+        }
+
+        $candidates = (clone $query)
+            ->where(function ($query) use ($email, $phone): void {
+                if ($email !== null) {
+                    $query->orWhereRaw('LOWER(email) = ?', [$email]);
+                }
+                if ($phone !== null) {
+                    $query->orWhereRaw('LOWER(phone) = ?', [$phone]);
                 }
             })
-            ->first();
+            ->limit(50)
+            ->get();
+
+        $matches = static fn (Partner $partner, string $column, string $value): bool => mb_strtolower((string) $partner->{$column}) === $value;
+
+        // Email + téléphone ensemble : le couple reste très discriminant.
+        if ($email !== null && $phone !== null) {
+            $both = $candidates->filter(
+                fn (Partner $partner): bool => $matches($partner, 'email', $email)
+                    && $matches($partner, 'phone', $phone)
+            );
+
+            if ($both->count() === 1) {
+                return $both->first();
+            }
+        }
+
+        foreach ([[$email, 'email'], [$phone, 'phone']] as [$value, $column]) {
+            if ($value === null) {
+                continue;
+            }
+
+            $exact = $candidates->filter(fn (Partner $partner): bool => $matches($partner, $column, $value));
+
+            if ($exact->count() === 1) {
+                return $exact->first();
+            }
+
+            // Coordonnée partagée : le nom du partenaire peut lever le doute.
+            if ($exact->count() > 1) {
+                $sameName = $this->filterByRowName($exact, $row);
+
+                if ($sameName->count() === 1) {
+                    return $sameName->first();
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  Collection<int, Partner>  $partners
+     * @param  array<string, mixed>  $row
+     * @return Collection<int, Partner>
+     */
+    protected function filterByRowName(Collection $partners, array $row): Collection
+    {
+        $firstName = mb_strtolower(trim((string) ($row['firstname'] ?? '')));
+        $lastName = mb_strtolower(trim((string) ($row['lastname'] ?? '')));
+
+        if ($firstName === '' || $lastName === '') {
+            return $partners->take(0);
+        }
+
+        return $partners->filter(
+            fn (Partner $partner): bool => mb_strtolower((string) $partner->first_name) === $firstName
+                && mb_strtolower((string) $partner->last_name) === $lastName
+        );
     }
 
     protected function assertCanModify(User $actor, Church $church): void

@@ -281,13 +281,22 @@ export function PartnersScreen() {
           actions={<Pressable onPress={() => setFormOpen(false)}><Text style={styles.edit}>Fermer</Text></Pressable>}
         >
           <Card>
-            <TextField label="Prénom" value={firstName} onChangeText={setFirstName} />
+            <SectionTitle>Identité</SectionTitle>
             <TextField label="Nom" value={lastName} onChangeText={setLastName} />
+            <TextField label="Prénom" value={firstName} onChangeText={setFirstName} />
+            <SelectField label="Genre" value={gender} options={[{ label: 'Non renseigné', value: '' }, ...genderOptions]} onChange={setGender} />
+            <DateField label="Date d’anniversaire" value={birthdate} onChange={setBirthdate} allowEmpty />
+            <DateField label="Anniversaire de mariage" value={marriageAnniversary} onChange={setMarriageAnniversary} allowEmpty />
+
+            <SectionTitle>Contact</SectionTitle>
             <TextField label="Adresse email" value={email} onChangeText={setEmail} keyboardType="email-address" />
+            <Text style={styles.help}>Plusieurs personnes peuvent partager la même adresse email.</Text>
             <TextField label="Téléphone" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
+            <Text style={styles.help}>Plusieurs personnes peuvent partager le même numéro.</Text>
             <TextField label="Identifiant KingsChat (handle KC)" value={handleKc} onChangeText={setHandleKc} />
             <TextField label="Adresse" value={address} onChangeText={setAddress} />
-            <DateField label="Date de naissance" value={birthdate} onChange={setBirthdate} allowEmpty />
+
+            <SectionTitle>Vie dans l’église</SectionTitle>
             <SelectField label="Église" value={churchId} options={churchOptions} onChange={(value) => { setChurchId(value); setCelluleId(''); }} searchable />
             <SelectField
               label="Cellule"
@@ -296,8 +305,39 @@ export function PartnersScreen() {
               onChange={setCelluleId}
               searchable
             />
+            <SelectField label="Baptisé ?" value={baptized} options={baptizedOptions} onChange={setBaptized} />
+            {baptized === '1' ? (
+              <DateField label="Date de baptême" value={baptismDate} onChange={setBaptismDate} allowEmpty />
+            ) : null}
+
+            <SectionTitle>Formation</SectionTitle>
+            <SelectField
+              label="École de base"
+              value={basicSchoolStatus}
+              options={[{ label: 'Non renseigné', value: '' }, ...basicSchoolOptions]}
+              onChange={setBasicSchoolStatus}
+            />
+
+            {editing ? (
+              <>
+                <SectionTitle>Dons du partenaire</SectionTitle>
+                {partnerDonationsLoading ? <Text style={styles.meta}>Chargement des dons…</Text> : null}
+                {!partnerDonationsLoading && partnerDonations.length === 0 ? (
+                  <Text style={styles.meta}>Aucun don enregistré.</Text>
+                ) : null}
+                {partnerDonations.slice(0, 10).map((donation) => (
+                  <Text key={donation.id} style={styles.meta}>
+                    {formatDate(donation.date)} · {donation.category ?? '—'} · {formatMoney(donation.amount)}
+                  </Text>
+                ))}
+                {partnerDonations.length > 10 ? (
+                  <Text style={styles.meta}>Affichage des 10 dons les plus récents.</Text>
+                ) : null}
+              </>
+            ) : null}
+
             {formError ? <Text style={styles.error}>{formError}</Text> : null}
-            <PrimaryButton title="Enregistrer" onPress={() => void save()} loading={saving} disabled={!firstName || !lastName || !churchId} />
+            <PrimaryButton title="Enregistrer" onPress={() => void save()} loading={saving} disabled={!firstName || !lastName || !churchId || (baptized === '1' && !baptismDate)} />
           </Card>
         </Screen>
       </Modal>
@@ -318,6 +358,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start' },
   name: { fontSize: 16, fontWeight: '700', color: colors.ink, flex: 1 },
   meta: { fontSize: 13, color: colors.muted, marginTop: 5 },
+  help: { fontSize: 12, color: colors.muted, marginTop: -6, marginBottom: 8 },
   actions: { flexDirection: 'row', gap: 18, marginTop: 12 },
   edit: { color: colors.blue, fontWeight: '700', fontSize: 13 },
   delete: { color: colors.red, fontWeight: '700', fontSize: 13 },

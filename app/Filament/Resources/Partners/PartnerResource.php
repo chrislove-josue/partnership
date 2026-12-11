@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Partners;
 use App\Filament\Resources\Partners\Pages\CreatePartner;
 use App\Filament\Resources\Partners\Pages\EditPartner;
 use App\Filament\Resources\Partners\Pages\ListPartners;
+use App\Filament\Resources\Partners\RelationManagers\DonationsRelationManager;
 use App\Filament\Resources\Partners\Schemas\PartnerForm;
 use App\Filament\Resources\Partners\Tables\PartnersTable;
 use App\Models\Partner;
@@ -39,6 +40,16 @@ class PartnerResource extends Resource
     public static function table(Table $table): Table
     {
         return PartnersTable::configure($table);
+    }
+
+    /**
+     * @return array<class-string>
+     */
+    public static function getRelations(): array
+    {
+        return [
+            DonationsRelationManager::class,
+        ];
     }
 
     public static function getGloballySearchableAttributes(): array

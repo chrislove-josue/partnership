@@ -9,11 +9,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('partners', function (Blueprint $table): void {
-            $table->string('gender', 1)->nullable()->after('address');
-            $table->date('marriage_anniversary')->nullable()->after('birthdate');
-            $table->boolean('baptized')->default(false)->after('marriage_anniversary');
-            $table->date('baptism_date')->nullable()->after('baptized');
-            $table->string('basic_school_status')->nullable()->after('baptism_date');
+            $table->string('gender', 1)->nullable();
+            $table->date('marriage_anniversary')->nullable();
+            $table->boolean('baptized')->default(false);
+            $table->date('baptism_date')->nullable();
+            $table->string('basic_school_status')->nullable();
 
             // Plusieurs personnes d'une même famille peuvent partager le même
             // téléphone ou la même adresse email : ces colonnes ne sont plus

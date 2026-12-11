@@ -9,6 +9,18 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Partner extends Model
 {
+    /** @var array<string, string> */
+    public const GENDERS = [
+        'M' => 'Masculin',
+        'F' => 'Féminin',
+    ];
+
+    /** @var array<string, string> */
+    public const BASIC_SCHOOL_STATUSES = [
+        'en_cours' => 'En cours',
+        'diplome' => 'Diplômé',
+    ];
+
     protected $fillable = [
         'user_id',
         'first_name',
@@ -18,6 +30,11 @@ class Partner extends Model
         'handle_kc',
         'address',
         'birthdate',
+        'gender',
+        'marriage_anniversary',
+        'baptized',
+        'baptism_date',
+        'basic_school_status',
         'cellule_id',
         'church_id',
     ];
@@ -26,7 +43,22 @@ class Partner extends Model
     {
         return [
             'birthdate' => 'date',
+            'marriage_anniversary' => 'date',
+            'baptized' => 'boolean',
+            'baptism_date' => 'date',
         ];
+    }
+
+    public function genderLabel(): ?string
+    {
+        return $this->gender ? (self::GENDERS[$this->gender] ?? null) : null;
+    }
+
+    public function basicSchoolStatusLabel(): ?string
+    {
+        return $this->basic_school_status
+            ? (self::BASIC_SCHOOL_STATUSES[$this->basic_school_status] ?? null)
+            : null;
     }
 
     public function getFullNameAttribute(): string

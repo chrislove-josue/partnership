@@ -157,6 +157,11 @@ export function PartnersScreen() {
       handle_kc: handleKc || null,
       address: address || null,
       birthdate: birthdate || null,
+      gender: gender || null,
+      marriage_anniversary: marriageAnniversary || null,
+      baptized: baptized === '1',
+      baptism_date: baptized === '1' ? (baptismDate || null) : null,
+      basic_school_status: basicSchoolStatus || null,
       church_id: Number(churchId),
       cellule_id: celluleId ? Number(celluleId) : null,
     };
@@ -243,9 +248,14 @@ export function PartnersScreen() {
             {partner.is_user ? <Badge text="Compte" color={colors.blue} /> : null}
           </View>
           <Text style={styles.meta}>{partner.phone ?? 'Téléphone non renseigné'}</Text>
+          {partner.email ? <Text style={styles.meta}>Email : {partner.email}</Text> : null}
           {partner.handle_kc ? <Text style={styles.meta}>KingsChat : {partner.handle_kc}</Text> : null}
           <Text style={styles.meta}>Total dons : {formatMoney(partner.total_donations ?? 0)}</Text>
           {partner.birthdate ? <Text style={styles.meta}>Naissance : {formatDate(partner.birthdate)}</Text> : null}
+          {partner.gender_label ? <Text style={styles.meta}>Genre : {partner.gender_label}</Text> : null}
+          {partner.marriage_anniversary ? <Text style={styles.meta}>Anniversaire de mariage : {formatDate(partner.marriage_anniversary)}</Text> : null}
+          {partner.baptized ? <Text style={styles.meta}>Baptisé : {partner.baptism_date ? formatDate(partner.baptism_date) : 'oui'}</Text> : null}
+          {partner.basic_school_status_label ? <Text style={styles.meta}>École de base : {partner.basic_school_status_label}</Text> : null}
           <View style={styles.actions}>
             <Pressable onPress={() => openForm(partner)}><Text style={styles.edit}>Modifier</Text></Pressable>
             <Pressable onPress={() => setToDelete(partner)}><Text style={styles.delete}>Supprimer</Text></Pressable>

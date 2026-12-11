@@ -434,10 +434,32 @@ C:\Project\partnership\mobile\FinanceMobile-1.6.5.apk   (version actuelle, adres
 
 ```powershell
 cd C:\Project\partnership\mobile
-adb install -r FinanceMobile-1.3.2.apk
+adb install -r FinanceMobile-1.6.5.apk
 ```
 
 Ou copier simplement le fichier `.apk` sur le téléphone et l’ouvrir.
+
+### 8.4 Publier l’APK sur le site (bouton de téléchargement)
+
+Le tableau de bord Filament affiche une carte **Application mobile FinanceMobile** avec le bouton **Télécharger l’application**, visible par tout utilisateur connecté.
+
+Déposer l’APK dans le dossier public du site :
+
+```powershell
+cd C:\Project\partnership
+New-Item -ItemType Directory -Force public\downloads
+Copy-Item .\mobile\FinanceMobile-1.6.5.apk .\public\downloads\FinanceMobile-1.6.5.apk -Force
+```
+
+Le widget `app/Filament/Widgets/MobileAppDownload.php` sélectionne automatiquement la **version la plus récente** (`FinanceMobile-<version>.apk`) présente dans `public/downloads` : lors d’une nouvelle livraison, il suffit d’y déposer le nouvel APK, sans modifier le code. La version, la taille et la date de mise à jour sont affichées sous le bouton.
+
+Le fichier reste accessible par son URL directe : `https://st.tdscloud.cloud/downloads/FinanceMobile-1.6.5.apk`. Pour réserver le téléchargement aux utilisateurs connectés, il faudrait déplacer l’APK hors de `public/` et le servir par une route authentifiée.
+
+Après un déploiement, vider les caches si le bouton n’apparaît pas :
+
+```powershell
+C:\php\php.bat artisan optimize:clear
+```
 
 ---
 

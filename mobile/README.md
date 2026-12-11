@@ -45,6 +45,8 @@ mobile/FinanceMobile-1.6.4.apk
 mobile/FinanceMobile-1.6.5.apk
 ```
 
+La version publiée est également copiée dans `public/downloads/` du site Laravel : les utilisateurs connectés la téléchargent depuis le bouton **Application mobile FinanceMobile** du tableau de bord.
+
 **Les APK livrés restent signés avec la clé de debug** : ils s'installent directement sur Android, mais ne doivent pas être distribués comme release. Aucune clé de production n'est fournie dans ce dépôt et `android/app/debug.keystore` n'est plus versionné.
 
 Pour compiler une release signée, fournissez une clé de production via l'environnement :

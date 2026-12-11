@@ -49,8 +49,15 @@ export function PartnersScreen() {
   const [handleKc, setHandleKc] = useState('');
   const [address, setAddress] = useState('');
   const [birthdate, setBirthdate] = useState('');
+  const [gender, setGender] = useState('');
+  const [marriageAnniversary, setMarriageAnniversary] = useState('');
+  const [baptized, setBaptized] = useState('0');
+  const [baptismDate, setBaptismDate] = useState('');
+  const [basicSchoolStatus, setBasicSchoolStatus] = useState('');
   const [churchId, setChurchId] = useState('');
   const [celluleId, setCelluleId] = useState('');
+  const [partnerDonations, setPartnerDonations] = useState<Donation[]>([]);
+  const [partnerDonationsLoading, setPartnerDonationsLoading] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);

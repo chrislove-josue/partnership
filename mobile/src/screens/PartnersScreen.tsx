@@ -103,6 +103,18 @@ export function PartnersScreen() {
   const formCelluleOptions = cellules
     .filter((cellule) => !churchId || cellule.church_id === Number(churchId))
     .map((cellule) => ({ label: cellule.name, value: String(cellule.id) }));
+  const genderOptions = [
+    { label: 'Masculin', value: 'M' },
+    { label: 'Féminin', value: 'F' },
+  ];
+  const baptizedOptions = [
+    { label: 'Non', value: '0' },
+    { label: 'Oui', value: '1' },
+  ];
+  const basicSchoolOptions = [
+    { label: 'En cours', value: 'en_cours' },
+    { label: 'Diplômé', value: 'diplome' },
+  ];
 
   const resetFilters = () => {
     setSearch('');

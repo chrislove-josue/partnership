@@ -110,6 +110,18 @@ export function PartnersScreen() {
     setCelluleFilter('');
   };
 
+  const loadPartnerDonations = async (partnerId: number) => {
+    setPartnerDonationsLoading(true);
+    try {
+      const data = await api<{ data: Donation[] }>(`/donations?partner_id=${partnerId}`);
+      setPartnerDonations(data.data);
+    } catch {
+      setPartnerDonations([]);
+    } finally {
+      setPartnerDonationsLoading(false);
+    }
+  };
+
   const openForm = (partner?: Partner) => {
     setFormError('');
     setEditing(partner ?? null);
@@ -120,8 +132,17 @@ export function PartnersScreen() {
     setHandleKc(partner?.handle_kc ?? '');
     setAddress(partner?.address ?? '');
     setBirthdate(partner?.birthdate ?? '');
+    setGender(partner?.gender ?? '');
+    setMarriageAnniversary(partner?.marriage_anniversary ?? '');
+    setBaptized(partner?.baptized ? '1' : '0');
+    setBaptismDate(partner?.baptism_date ?? '');
+    setBasicSchoolStatus(partner?.basic_school_status ?? '');
     setChurchId(partner ? String(partner.church_id) : churchId || churchOptions[0]?.value || '');
     setCelluleId(partner?.cellule_id ? String(partner.cellule_id) : '');
+    setPartnerDonations([]);
+    if (partner) {
+      void loadPartnerDonations(partner.id);
+    }
     setFormOpen(true);
   };
 

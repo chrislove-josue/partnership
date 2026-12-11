@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Support\MobileAppRelease;
 use Filament\Widgets\Widget;
 
 /**
@@ -23,50 +24,15 @@ class MobileAppDownload extends Widget
 
     protected function getViewData(): array
     {
-        $files = glob(public_path('downloads/FinanceMobile-*.apk')) ?: [];
+        $release = MobileAppRelease::latest();
 
-        $latestPath = null;
-        $latestVersion = null;
-
-        foreach ($files as $path) {
-            if (! preg_match('/^FinanceMobile-(.+)\.apk$/i', basename($path), $matches)) {
-                continue;
-            }
-
-            $version = $matches[1];
-
-            if ($latestVersion === null || version_compare($version, $latestVersion, '>')) {
-                $latestPath = $path;
-                $latestVersion = $version;
-            }
-        }
-
-        if ($latestPath === null) {
+        if ($release === null) {
             return ['available' => false];
         }
 
-        $bytes = @filesize($latestPath) ?: 0;
-        $modifiedAt = @filemtime($latestPath) ?: time();
-
         return [
             'available' => true,
-            'version' => $latestVersion,
-            'url' => asset('downloads/'.basename($latestPath)),
-            'size' => $this->formatSize($bytes),
-            'updatedAt' => date('d/m/Y', $modifiedAt),
+            ...$release,
         ];
-    }
-
-    protected function formatSize(int $bytes): string
-    {
-        if ($bytes >= 1024 * 1024) {
-            return number_format($bytes / (1024 * 1024), 1, ',', ' ').' Mo';
-        }
-
-        if ($bytes >= 1024) {
-            return number_format($bytes / 1024, 0, ',', ' ').' Ko';
-        }
-
-        return $bytes.' octets';
     }
 }

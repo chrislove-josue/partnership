@@ -13,21 +13,15 @@ cp .env.example .env
 npm start
 ```
 
-Dans `.env`, renseignez `EXPO_PUBLIC_API_URL` :
+Dans l’application, l’adresse de l’API est **fixe** : `https://st.tdscloud.cloud/api` (`src/api/client.ts`). Elle n’est plus lue depuis `.env` et n’est plus modifiable depuis l’APK. Pour travailler avec un autre serveur, modifiez la constante `DEFAULT_API_URL` puis recompilez.
 
-- émulateur Android : `http://10.0.2.2:8000/api`
-- simulateur iOS : `http://localhost:8000/api`
-- téléphone physique sur le réseau local : l’adresse IP privée du serveur, terminée par `/api`
-- serveur public : une URL **HTTPS** (ex. `https://api.exemple.fr/api`)
-
-L’application accepte le trafic en clair **uniquement pour le réseau local** : IP privées (`10.x`, `172.16-31.x`, `192.168.x`, `169.254.x`, boucle locale) et noms se terminant par `.local`. Toute autre adresse doit utiliser HTTPS, y compris dans la release. L’URL est validée avec `new URL()` ; les identifiants intégrés, les paramètres de requête et les fragments sont refusés. Android ne permettant pas de limiter le clair à des plages d’IP dans `network_security_config`, le trafic clair est autorisé au niveau du manifeste puis filtré dans `src/api/client.ts` — aucune IP n’est écrite en dur.
+Le code accepte le trafic en clair **uniquement pour le réseau local** : IP privées (`10.x`, `172.16-31.x`, `192.168.x`, `169.254.x`, boucle locale) et noms se terminant par `.local`. Toute autre adresse doit utiliser HTTPS, y compris dans la release. L’URL est validée avec `new URL()` ; les identifiants intégrés, les paramètres de requête et les fragments sont refusés. Android ne permettant pas de limiter le clair à des plages d’IP dans `network_security_config`, le trafic clair est autorisé au niveau du manifeste puis filtré dans `src/api/client.ts` — aucune IP n’est écrite en dur.
 
 Le serveur Laravel doit tourner sur `http://localhost:8000` avec la base migrée (y compris la table `personal_access_tokens`). Le projet Laravel est aligné sur **PHP 8.3** (`composer.json` : `platform.php = 8.3.35`, Laravel 12).
 
 ## APK prêt à installer
 
 L’APK de release se trouve ici :
-
 ```
 mobile/FinanceMobile-1.0.0.apk
 mobile/FinanceMobile-1.1.0.apk
@@ -48,6 +42,7 @@ mobile/FinanceMobile-1.6.1.apk
 mobile/FinanceMobile-1.6.2.apk
 mobile/FinanceMobile-1.6.3.apk
 mobile/FinanceMobile-1.6.4.apk
+mobile/FinanceMobile-1.6.5.apk
 ```
 
 **Les APK livrés restent signés avec la clé de debug** : ils s'installent directement sur Android, mais ne doivent pas être distribués comme release. Aucune clé de production n'est fournie dans ce dépôt et `android/app/debug.keystore` n'est plus versionné.
@@ -64,13 +59,9 @@ cd android && ./gradlew assembleRelease
 
 Sans ces quatre variables, toute tâche Gradle dont le nom contient `release` échoue immédiatement : il n'y a plus de repli silencieux sur la signature debug.
 
-L’adresse de l’API peut être modifiée **depuis l’application**, sans recompiler :
+L’adresse de l’API est **fixée dans l’application** : `https://st.tdscloud.cloud/api`. Elle n’est plus modifiable depuis l’APK ; l’écran de connexion ne demande que l’email et le mot de passe, et le profil ne contient plus de section serveur. Pour changer de serveur, il faut recompiler l’application avec une autre adresse.
 
-- à la connexion : champ **Adresse du serveur** puis **Utiliser cette adresse**, disponible avant toute authentification pour permettre la première connexion à une nouvelle installation ;
-- ensuite dans **Profil → Connexion au serveur**, réservé au super administrateur. Le droit de configuration est recalculé depuis `/me` à chaque démarrage : un ancien drapeau stocké sur l'appareil n'est plus accepté.
-- le site web peut **proposer** une adresse, mais l'administrateur doit la confirmer explicitement avant qu'elle soit appliquée.
-
-Sur un téléphone physique, utilisez une URL HTTPS accessible depuis l'appareil. La copie publique non chiffrée de `finance.sqlite` n'est plus créée ; l'ancienne copie est supprimée à la déconnexion ou au changement de compte, avec toutes les tables locales (entités, outbox, conflits, métadonnées).
+Sur un téléphone physique, l’application doit pouvoir joindre cette URL HTTPS. La copie publique non chiffrée de `finance.sqlite` n'est plus créée ; l'ancienne copie est supprimée à la déconnexion ou au changement de compte, avec toutes les tables locales (entités, outbox, conflits, métadonnées).
 
 ## Cache local
 

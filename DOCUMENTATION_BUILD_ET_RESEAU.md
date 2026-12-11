@@ -139,39 +139,17 @@ Remplacer `172.16.206.66` par l’IP réelle de la machine.
 
 ---
 
-## 4. Configurer l’adresse de l’API dans l’application mobile
+## 4. Adresse de l’API dans l’application mobile
 
-L’adresse peut être changée **directement depuis l’APK**, sans recompiler :
-
-- à la connexion : champ **Adresse du serveur** → **Utiliser cette adresse** ;
-- après connexion : **Profil → Connexion au serveur**.
-
-Utiliser :
+L’adresse de l’API est **fixée dans le code** de l’application :
 
 ```text
-http://IP_DE_LA_MACHINE:8000/api
+https://st.tdscloud.cloud/api
 ```
 
-Exemple :
+Elle n’est plus configurable depuis l’APK : l’écran de connexion ne demande que l’email et le mot de passe, et le profil ne contient plus de section « Connexion au serveur ». Pour utiliser un autre serveur, il faut modifier `mobile/src/api/client.ts` puis recompiler l’APK.
 
-```text
-http://172.16.206.66:8000/api
-```
-
-Ne jamais utiliser `localhost` ou `127.0.0.1` depuis un téléphone : cela désignerait le téléphone lui-même.
-
-Pour le développement Expo, `mobile/.env` peut aussi contenir :
-
-```dotenv
-EXPO_PUBLIC_API_URL=http://172.16.206.66:8000/api
-```
-
-Créer le fichier si besoin :
-
-```powershell
-cd C:\Project\partnership\mobile
-copy .env.example .env
-```
+Le serveur doit être accessible depuis le téléphone en HTTPS : `https://st.tdscloud.cloud/api/login` (POST) et `https://st.tdscloud.cloud/api/me` (GET, avec jeton).
 
 ---
 
@@ -434,7 +412,7 @@ Copier l’APK final :
 
 ```powershell
 cd C:\Project\partnership
-copy .\mobile\android\app\build\outputs\apk\release\app-release.apk .\mobile\FinanceMobile-1.3.2.apk /Y
+copy .\mobile\android\app\build\outputs\apk\release\app-release.apk .\mobile\FinanceMobile-1.6.5.apk /Y
 ```
 
 Le numéro de version est aligné dans `mobile/app.json`, `mobile/package.json` et `mobile/android/app/build.gradle` (`versionCode` / `versionName`). Pour une nouvelle version, incrémenter ces trois fichiers avant le build. Attention : `expo prebuild` réécrit `build.gradle` et remet `versionCode 1` — le remettre à la valeur voulue **après** le prebuild, avant Gradle.
@@ -447,7 +425,9 @@ C:\Project\partnership\mobile\FinanceMobile-1.1.0.apk   (ancienne version)
 C:\Project\partnership\mobile\FinanceMobile-1.2.0.apk   (ancienne version, historique de connexion)
 C:\Project\partnership\mobile\FinanceMobile-1.3.0.apk   (ancienne version, tableau de bord enrichi)
 C:\Project\partnership\mobile\FinanceMobile-1.3.1.apk   (ancienne version, comptage des églises corrigé)
-C:\Project\partnership\mobile\FinanceMobile-1.3.2.apk   (version actuelle, session/cache/cookies)
+C:\Project\partnership\mobile\FinanceMobile-1.3.2.apk   (ancienne version, session/cache/cookies)
+C:\Project\partnership\mobile\FinanceMobile-1.6.4.apk   (ancienne version, adresse API configurable)
+C:\Project\partnership\mobile\FinanceMobile-1.6.5.apk   (version actuelle, adresse API fixe)
 ```
 
 ### 8.3 Installer sur un téléphone branché en USB
@@ -482,21 +462,20 @@ Le build local reste la méthode de référence sur cette machine.
 
 Vérifier dans cet ordre :
 
-1. PC et téléphone sur le même Wi-Fi.
-2. Laravel démarré avec `--host=0.0.0.0`.
-3. Pare-feu Windows autorisant le port 8000.
-4. Adresse dans l’app : `http://IP_PC:8000/api`.
-5. IP actuelle de la machine (elle peut changer).
-6. `MOBILE_APP_ORIGINS=*` puis `php artisan optimize:clear`.
-7. L’APK autorise le trafic HTTP clair (`android:usesCleartextTraffic="true"` dans `AndroidManifest.xml`).
+1. Le serveur `https://st.tdscloud.cloud` répond (HTTPS valide, API déployée).
+2. Le téléphone a accès à Internet (Wi-Fi ou données mobiles).
+3. `https://st.tdscloud.cloud/up` renvoie `200`.
+4. `https://st.tdscloud.cloud/api/login` en POST répond en JSON (422 sans identifiants).
+5. L’APK utilisé est bien la version 1.6.5 ou plus récente : l’adresse de l’API y est fixe.
+6. `MOBILE_APP_ORIGINS` autorise l’origine de l’application côté Laravel.
 
-### `http://IP:8000/api` renvoie 404
+### `https://st.tdscloud.cloud/api` renvoie une page web
 
 C’est normal : il n’existe pas de route `/api` racine. Utiliser plutôt :
 
 ```text
-http://IP:8000/api/login   (POST)
-http://IP:8000/api/me      (GET, avec token)
+https://st.tdscloud.cloud/api/login   (POST)
+https://st.tdscloud.cloud/api/me      (GET, avec token)
 ```
 
 Une réponse `405` sur `/api/login` en GET est également normale : cette route attend un POST.
@@ -577,13 +556,11 @@ npx.cmd expo prebuild --platform android
 cd android
 .\gradlew.bat assembleRelease --no-daemon
 cd ..
-copy .\android\app\build\outputs\apk\release\app-release.apk .\FinanceMobile-1.3.2.apk /Y
+copy .\android\app\build\outputs\apk\release\app-release.apk .\FinanceMobile-1.6.5.apk /Y
 ```
 
-Adresse à saisir dans l’application :
+Adresse de l’API utilisée par l’application (fixe, non modifiable) :
 
 ```text
-http://172.16.206.66:8000/api
+https://st.tdscloud.cloud/api
 ```
-
-(à remplacer par l’IP actuelle de la machine).

@@ -113,8 +113,50 @@ class UserPartnerSyncTest extends TestCase
 
         $this->assertSame($first->id, $firstPartner->refresh()->user_id);
         $this->assertNotSame($firstPartner->id, $secondPartner->id);
-        // L'adresse déjà utilisée par un autre partenaire n'est pas recopiée.
-        $this->assertNull($secondPartner->email);
+        // L'email peut désormais être partagé entre partenaires.
+        $this->assertSame('shared@example.test', $secondPartner->email);
+    }
+
+    public function test_an_unlinked_partner_with_the_same_email_in_another_church_is_not_reused(): void
+    {
+        $foreign = Partner::create([
+            'first_name' => 'Autre',
+            'last_name' => 'EGLISE',
+            'email' => 'partage@example.test',
+            'church_id' => $this->otherChurch->id,
+        ]);
+
+        $user = $this->makeUser(['email' => 'partage@example.test']);
+        $partner = Partner::where('user_id', $user->id)->firstOrFail();
+
+        $this->assertNotSame($foreign->id, $partner->id);
+        $this->assertSame($this->church->id, $partner->church_id);
+        $this->assertNull($foreign->refresh()->user_id);
+    }
+
+    public function test_an_ambiguous_shared_email_does_not_steal_a_partner(): void
+    {
+        $first = Partner::create([
+            'first_name' => 'Premier',
+            'last_name' => 'FAMILLE',
+            'email' => 'famille@example.test',
+            'church_id' => $this->church->id,
+        ]);
+        $second = Partner::create([
+            'first_name' => 'Second',
+            'last_name' => 'FAMILLE',
+            'email' => 'famille@example.test',
+            'church_id' => $this->church->id,
+        ]);
+
+        $user = $this->makeUser(['email' => 'famille@example.test']);
+        $partner = Partner::where('user_id', $user->id)->firstOrFail();
+
+        // Aucun des deux candidats n'est repris : un nouveau partenaire est créé.
+        $this->assertNotSame($first->id, $partner->id);
+        $this->assertNotSame($second->id, $partner->id);
+        $this->assertNull($first->refresh()->user_id);
+        $this->assertNull($second->refresh()->user_id);
     }
 
     public function test_deleting_the_account_keeps_the_partner_and_its_donations(): void

@@ -56,6 +56,12 @@ class ImportTenantSecurityTest extends TestCase
         return $user;
     }
 
+    /**
+     * L'email n'étant plus unique (une famille peut le partager), l'import ne
+     * peut plus identifier un partenaire d'une autre église par son email. Le
+     * partenaire de l'église B n'est donc ni modifié ni déplacé : un nouveau
+     * partenaire est créé dans l'église A.
+     */
     public function test_staff_cannot_move_a_partner_from_another_church_through_partner_import(): void
     {
         $staffA = $this->staff($this->churchA, 'staff-a-import@example.test');
@@ -68,15 +74,21 @@ class ImportTenantSecurityTest extends TestCase
                 ),
             ])
             ->assertOk()
-            ->assertJsonPath('imported', 0)
-            ->assertJsonPath('error_count', 1);
+            ->assertJsonPath('imported', 1)
+            ->assertJsonPath('error_count', 0);
 
         $this->assertDatabaseHas('partners', [
             'id' => $this->partnerB->id,
             'first_name' => 'Victime',
             'church_id' => $this->churchB->id,
         ]);
-        $this->assertDatabaseMissing('partners', ['email' => $this->partnerB->email, 'church_id' => $this->churchA->id]);
+
+        $this->assertDatabaseHas('partners', [
+            'email' => $this->partnerB->email,
+            'first_name' => 'Intrus',
+            'church_id' => $this->churchA->id,
+        ]);
+        $this->assertSame(2, Partner::query()->where('email', $this->partnerB->email)->count());
     }
 
     public function test_staff_can_record_a_donation_for_a_partner_from_another_church(): void

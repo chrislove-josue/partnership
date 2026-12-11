@@ -49,16 +49,13 @@ class UserPartnerSync
      */
     private function findUnlinkedPartner(User $user): ?Partner
     {
-        foreach (['email' => $user->email, 'phone' => $user->phone, 'handle_kc' => $user->handle_kc] as $column => $value) {
-            $value = $this->clean($value);
+        // Le handle KingsChat reste unique : il identifie une personne de façon sûre.
+        $handle = $this->clean($user->handle_kc);
 
-            if ($value === null) {
-                continue;
-            }
-
+        if ($handle !== null) {
             $partner = Partner::query()
                 ->whereNull('user_id')
-                ->where($column, $value)
+                ->where('handle_kc', $handle)
                 ->first();
 
             if ($partner) {
@@ -66,12 +63,36 @@ class UserPartnerSync
             }
         }
 
+        // L'email et le téléphone peuvent être partagés par plusieurs partenaires
+        // (une même famille par exemple). On ne rattache donc que si un seul
+        // candidat existe dans l'église du compte : sinon on risquerait
+        // d'associer le compte au mauvais partenaire et à ses dons.
+        foreach (['email' => $user->email, 'phone' => $user->phone] as $column => $value) {
+            $value = $this->clean($value);
+
+            if ($value === null) {
+                continue;
+            }
+
+            $candidates = Partner::query()
+                ->whereNull('user_id')
+                ->where('church_id', $user->assigned_church_id)
+                ->where($column, $value)
+                ->limit(2)
+                ->get();
+
+            if ($candidates->count() === 1) {
+                return $candidates->first();
+            }
+        }
+
         return null;
     }
 
     /**
-     * Attributs du partenaire recopiés depuis le compte. Une valeur déjà utilisée
-     * par un autre partenaire est ignorée pour ne pas violer les index uniques.
+     * Attributs du partenaire recopiés depuis le compte. Le handle KingsChat
+     * reste unique : il n'est recopié que s'il est libre. L'email et le
+     * téléphone peuvent en revanche être partagés par plusieurs partenaires.
      *
      * @return array<string, string|int|null>
      */
@@ -90,7 +111,11 @@ class UserPartnerSync
 
             // Ne pas effacer une coordonnée saisie directement sur le partenaire
             // lorsque le compte ne renseigne pas le champ.
-            if ($value === null || $this->isTaken($field, $value, $partnerId)) {
+            if ($value === null) {
+                continue;
+            }
+
+            if ($field === 'handle_kc' && $this->isTaken($field, $value, $partnerId)) {
                 continue;
             }
 

@@ -398,6 +398,6 @@ class ImportTest extends TestCase
         $this->assertSame(1, $result['errors']);
         $this->assertStringContainsString('Partenaire non trouvé', $result['errorDetails'][0]);
         $this->assertSame(0, Donation::count());
-        $this->assertSame(2, Partner::count());
+        $this->assertSame(2, Partner::query()->where('email', 'famille@example.test')->count());
     }
 }

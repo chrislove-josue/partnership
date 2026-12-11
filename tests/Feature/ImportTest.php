@@ -335,4 +335,69 @@ class ImportTest extends TestCase
             @unlink($path);
         }
     }
+
+    public function test_donation_import_uses_the_name_to_disambiguate_a_shared_email(): void
+    {
+        $this->seed();
+        $church = Church::where('name', 'CE SIKECODJI')->firstOrFail();
+        $admin = $this->makeUser(RoleName::SUPER_ADMIN->value, $church->id, 'admin@example.test');
+
+        $alice = Partner::create([
+            'first_name' => 'Alice',
+            'last_name' => 'FAMILLE',
+            'email' => 'famille@example.test',
+            'church_id' => $church->id,
+        ]);
+        Partner::create([
+            'first_name' => 'Bob',
+            'last_name' => 'FAMILLE',
+            'email' => 'famille@example.test',
+            'church_id' => $church->id,
+        ]);
+
+        $result = app(DonationImportService::class)->import($admin, [[
+            'firstname' => 'Alice',
+            'lastname' => 'FAMILLE',
+            'email' => 'famille@example.test',
+            'churchname' => $church->name,
+            'donationamount' => 3000,
+            'donationdate' => '2026-02-10',
+            'donationcategoryname' => 'Dîmes',
+        ]]);
+
+        $this->assertSame(1, $result['success']);
+        $this->assertSame(0, $result['errors']);
+        $this->assertSame($alice->id, Donation::query()->firstOrFail()->partner_id);
+        $this->assertSame(2, Partner::query()->where('email', 'famille@example.test')->count());
+    }
+
+    public function test_donation_import_does_not_guess_when_a_shared_email_is_ambiguous(): void
+    {
+        $this->seed();
+        $church = Church::where('name', 'CE SIKECODJI')->firstOrFail();
+        $admin = $this->makeUser(RoleName::SUPER_ADMIN->value, $church->id, 'admin@example.test');
+
+        foreach (['Alice', 'Bob'] as $firstName) {
+            Partner::create([
+                'first_name' => $firstName,
+                'last_name' => 'FAMILLE',
+                'email' => 'famille@example.test',
+                'church_id' => $church->id,
+            ]);
+        }
+
+        $result = app(DonationImportService::class)->import($admin, [[
+            'email' => 'famille@example.test',
+            'churchname' => $church->name,
+            'donationamount' => 3000,
+            'donationdate' => '2026-02-10',
+            'donationcategoryname' => 'Dîmes',
+        ]]);
+
+        $this->assertSame(0, $result['success']);
+        $this->assertSame(1, $result['errors']);
+        $this->assertStringContainsString('Partenaire non trouvé', $result['errorDetails'][0]);
+        $this->assertSame(0, Donation::count());
+        $this->assertSame(2, Partner::count());
+    }
 }

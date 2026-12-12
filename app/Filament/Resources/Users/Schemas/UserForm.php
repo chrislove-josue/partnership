@@ -39,7 +39,6 @@ class UserForm
                     ->helperText('Choisir un partenaire existant pour préremplir les informations du compte.')
                     ->options(function () use ($access, $actor): array {
                         $query = Partner::query()
-                            ->whereNull('user_id')
                             ->orderBy('last_name')
                             ->orderBy('first_name');
 

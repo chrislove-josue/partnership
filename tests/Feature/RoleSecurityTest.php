@@ -8,9 +8,9 @@ use App\Filament\Resources\Roles\Schemas\RoleForm;
 use App\Models\Church;
 use App\Models\Role;
 use App\Models\User;
+use Filament\Schemas\Schema;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
-use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 

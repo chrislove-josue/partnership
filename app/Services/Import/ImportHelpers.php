@@ -136,6 +136,22 @@ class ImportHelpers
         return $number > 0 ? $number : null;
     }
 
+    /** Interpr?te une valeur oui/non/1/0/true/false (vide => false). */
+    public function parseBoolean(mixed $value): bool
+    {
+        if (is_bool($value)) {
+            return $value;
+        }
+
+        if (is_numeric($value)) {
+            return (int) $value === 1;
+        }
+
+        $normalized = mb_strtolower(trim((string) $value));
+
+        return in_array($normalized, ['1', 'true', 'oui', 'yes', 'y', 'o', 'vrai'], true);
+    }
+
     /** Clé de colonne normalisée (firstName → firstname, donationCategoryName → donationcategoryname). */
     public function normalizeHeader(mixed $header): string
     {

@@ -34,6 +34,49 @@ class UserForm
 
         return $schema
             ->components([
+                Select::make('partner_id')
+                    ->label('Sélectionner depuis un partenaire')
+                    ->helperText('Choisir un partenaire existant pour préremplir les informations du compte.')
+                    ->options(function () use ($access, $actor): array {
+                        $query = Partner::query()
+                            ->whereNull('user_id')
+                            ->orderBy('last_name')
+                            ->orderBy('first_name');
+
+                        if ($actor && ! $actor->isSuperAdmin()) {
+                            $query->whereIn('church_id', $access->accessibleChurchIds($actor));
+                        }
+
+                        return $query
+                            ->get()
+                            ->mapWithKeys(fn (Partner $partner): array => [
+                                $partner->id => trim(($partner->title ? $partner->title.' ' : '').$partner->full_name.' ('.($partner->church?->name ?? 'Sans église').')'),
+                            ])
+                            ->all();
+                    })
+                    ->searchable()
+                    ->preload()
+                    ->live()
+                    ->afterStateUpdated(function ($state, Set $set): void {
+                        if (blank($state)) {
+                            return;
+                        }
+
+                        $partner = Partner::query()->find($state);
+
+                        if (! $partner) {
+                            return;
+                        }
+
+                        $set('name', trim($partner->first_name.' '.$partner->last_name));
+                        $set('email', $partner->email);
+                        $set('phone', $partner->phone);
+                        $set('handle_kc', $partner->handle_kc);
+                        $set('assigned_church_id', $partner->church_id);
+                    })
+                    ->dehydrated(false)
+                    ->visible(fn (string $operation): bool => $operation === 'create')
+                    ->columnSpanFull(),
                 TextInput::make('name')
                     ->label('Nom complet')
                     ->required()

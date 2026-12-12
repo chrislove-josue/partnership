@@ -324,18 +324,22 @@ class ImportTest extends TestCase
 
             $this->assertSame(['Dons', 'Aide'], $workbook->getSheetNames());
             $sheet = $workbook->getSheetByName('Dons');
-            $this->assertSame('firstName', $sheet->getCell('A1')->getValue());
-            $this->assertSame('donationCategoryName', $sheet->getCell('I1')->getValue());
-            $this->assertSame('Nestor', $sheet->getCell('A2')->getValue());
-            $this->assertSame('Offrandes', $sheet->getCell('I2')->getValue());
-            $this->assertSame('Dîmes', $sheet->getCell('I3')->getValue());
+            $this->assertSame('title', $sheet->getCell('A1')->getValue());
+            $this->assertSame('firstName', $sheet->getCell('B1')->getValue());
+            $this->assertSame('address', $sheet->getCell('I1')->getValue());
+            $this->assertSame('basicSchoolStatus', $sheet->getCell('O1')->getValue());
+            $this->assertSame('donationCategoryName', $sheet->getCell('R1')->getValue());
+            $this->assertSame('Mr', $sheet->getCell('A2')->getValue());
+            $this->assertSame('Nestor', $sheet->getCell('B2')->getValue());
+            $this->assertSame('Offrandes', $sheet->getCell('R2')->getValue());
+            $this->assertSame('D?mes', $sheet->getCell('R3')->getValue());
             $this->assertSame('Colonne', $workbook->getSheetByName('Aide')->getCell('A1')->getValue());
-            $this->assertSame('Ex : Offrandes, Dîmes (créée si absente)', $workbook->getSheetByName('Aide')->getCell('B10')->getValue());
+            $this->assertSame('title', $workbook->getSheetByName('Aide')->getCell('A2')->getValue());
+            $this->assertSame("Nom exact de l'?glise (cr??e si absente)", $workbook->getSheetByName('Aide')->getCell('B8')->getValue());
         } finally {
             @unlink($path);
         }
     }
-
     public function test_donation_import_uses_the_name_to_disambiguate_a_shared_email(): void
     {
         $this->seed();

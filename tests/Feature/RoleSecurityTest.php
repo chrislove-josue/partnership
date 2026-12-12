@@ -56,13 +56,14 @@ class RoleSecurityTest extends TestCase
         ]);
     }
 
-    public function test_group_pastor_cannot_create_or_delete_roles(): void
+    public function test_group_pastor_cannot_access_or_manage_roles(): void
     {
         $group = Church::where('name', 'CE SIKECODJI')->firstOrFail();
         $pastor = $this->makeUser(RoleName::GROUP_PASTOR->value, $group, 'pasteur-roles@example.test');
         $staffRole = Role::where('name', RoleName::STAFF->value)->firstOrFail();
 
-        $this->assertTrue(Gate::forUser($pastor)->allows('viewAny', Role::class));
+        $this->assertTrue(Gate::forUser($pastor)->denies('viewAny', Role::class));
+        $this->assertTrue(Gate::forUser($pastor)->denies('view', $staffRole));
         $this->assertTrue(Gate::forUser($pastor)->denies('create', Role::class));
         $this->assertTrue(Gate::forUser($pastor)->denies('update', $staffRole));
         $this->assertTrue(Gate::forUser($pastor)->denies('delete', $staffRole));

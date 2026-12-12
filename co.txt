@@ -1,0 +1,19 @@
+$env:JAVA_HOME="C:\Program Files\Eclipse Adoptium\jdk-17.0.21.9-hotspot"
+$env:ANDROID_HOME="C:\Users\HP\AppData\Local\Android\Sdk"
+
+$env:ANDROID_KEYSTORE_FILE="C:\Project\partnership\mobile\android\app\debug.keystore"
+$env:ANDROID_KEYSTORE_PASSWORD="android"
+$env:ANDROID_KEYALIAS="androiddebugkey"
+$env:ANDROID_KEYPASSWORD="android"
+
+cd C:\Project\partnership\mobile\android
+.\gradlew.bat assembleRelease --no-daemon
+
+Copy-Item .\app\build\outputs\apk\release\app-release.apk ..\FinanceMobile-1.6.5.apk -Force
+
+& "C:\Users\HP\AppData\Local\Android\Sdk\build-tools\35.0.0\apksigner.bat" verify --print-certs `
+  C:\Project\partnership\mobile\FinanceMobile-1.6.5.apk
+
+
+
+  $env:JAVA_HOME="C:\Program Files\Eclipse Adoptium\jdk-17.0.21.9-hotspot"; $env:ANDROID_HOME="C:\Users\HP\AppData\Local\Android\Sdk"; $env:Path="$env:JAVA_HOME\bin;$env:ANDROID_HOME\platform-tools;$env:ANDROID_HOME\build-tools\35.0.0;$env:Path"; $env:ANDROID_KEYSTORE_FILE="C:\Project\partnership\mobile\android\app\debug.keystore"; $env:ANDROID_KEYSTORE_PASSWORD="android"; $env:ANDROID_KEYALIAS="androiddebugkey"; $env:ANDROID_KEYPASSWORD="android"; Set-Location "C:\Project\partnership\mobile\android"; .\gradlew.bat assembleRelease --no-daemon 2>&1 | Tee-Object -FilePath "C:\Project\partnership\mobile\build-release.log" | Select-Object -Last 20

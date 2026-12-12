@@ -87,7 +87,6 @@ class PartnerImportService extends BaseImportService
                 }
 
                 $data = [
-                    'title' => $this->resolveTitle($row),
                     'first_name' => $firstName,
                     'last_name' => $lastName,
                     'email' => $this->text($row, 'email'),
@@ -97,12 +96,27 @@ class PartnerImportService extends BaseImportService
                     'church_id' => $church->id,
                     'cellule_id' => $celluleId,
                     'birthdate' => $birthdate?->toDateString(),
-                    'gender' => $this->resolveGender($row),
-                    'marriage_anniversary' => $marriageAnniversary?->toDateString(),
-                    'baptized' => $this->helpers->parseBoolean($row['baptized'] ?? null),
-                    'baptism_date' => $baptismDate?->toDateString(),
-                    'basic_school_status' => $this->resolveBasicSchoolStatus($row),
                 ];
+
+                // Nouveaux champs : on ne les ?crase que s'ils sont renseign?s dans le fichier.
+                if ($this->text($row, 'title') !== null) {
+                    $data['title'] = $this->resolveTitle($row);
+                }
+                if ($this->text($row, 'gender') !== null) {
+                    $data['gender'] = $this->resolveGender($row);
+                }
+                if (! empty($row['marriageanniversary'])) {
+                    $data['marriage_anniversary'] = $marriageAnniversary?->toDateString();
+                }
+                if (array_key_exists('baptized', $row) && trim((string) ($row['baptized'] ?? '')) !== '') {
+                    $data['baptized'] = $this->helpers->parseBoolean($row['baptized']);
+                }
+                if (! empty($row['baptismdate'])) {
+                    $data['baptism_date'] = $baptismDate?->toDateString();
+                }
+                if ($this->text($row, 'basicschoolstatus') !== null) {
+                    $data['basic_school_status'] = $this->resolveBasicSchoolStatus($row);
+                }
 
                 if ($partner) {
                     $partner->update($data);

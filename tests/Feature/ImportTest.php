@@ -332,10 +332,10 @@ class ImportTest extends TestCase
             $this->assertSame('Mr', $sheet->getCell('A2')->getValue());
             $this->assertSame('Nestor', $sheet->getCell('B2')->getValue());
             $this->assertSame('Offrandes', $sheet->getCell('R2')->getValue());
-            $this->assertSame('D?mes', $sheet->getCell('R3')->getValue());
+            $this->assertSame("Dîmes", $sheet->getCell('R3')->getValue());
             $this->assertSame('Colonne', $workbook->getSheetByName('Aide')->getCell('A1')->getValue());
             $this->assertSame('title', $workbook->getSheetByName('Aide')->getCell('A2')->getValue());
-            $this->assertSame("Nom exact de l'?glise (cr??e si absente)", $workbook->getSheetByName('Aide')->getCell('B8')->getValue());
+            $this->assertSame("Nom exact de l'\u{00E9}glise (cr\u{00E9}\u{00E9}e si absente)", $workbook->getSheetByName('Aide')->getCell('B8')->getValue());
         } finally {
             @unlink($path);
         }

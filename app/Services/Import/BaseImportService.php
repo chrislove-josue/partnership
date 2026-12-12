@@ -186,6 +186,75 @@ abstract class BaseImportService
     /**
      * @param  array<string, mixed>  $row
      */
+    /**
+     * @param  array<string, mixed>  $row
+     */
+    protected function resolveTitle(array $row): ?string
+    {
+        $value = $this->text($row, 'title');
+        if ($value === null) {
+            return null;
+        }
+
+        $map = [];
+        foreach (Partner::TITLES as $title) {
+            $map[mb_strtolower($title)] = $title;
+        }
+        // Alias courants.
+        $map['soeur'] = 'Soeur';
+        $map['s?ur'] = 'Soeur';
+        $map['frere'] = 'Fr?re';
+        $map['fr?re'] = 'Fr?re';
+        $map['monsieur'] = 'Mr';
+        $map['madame'] = 'Mme';
+
+        $resolved = $map[mb_strtolower($value)] ?? null;
+
+        if ($resolved === null) {
+            throw new RuntimeException('Titre invalide : '.$value.'. Valeurs accept?es : '.implode(', ', array_keys(Partner::TITLES)).'.');
+        }
+
+        return $resolved;
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     */
+    protected function resolveGender(array $row): ?string
+    {
+        $value = $this->text($row, 'gender');
+        if ($value === null) {
+            return null;
+        }
+
+        $normalized = mb_strtoupper(trim($value));
+
+        return match ($normalized) {
+            'M', 'MASCULIN', 'H', 'HOMME', 'MALE' => 'M',
+            'F', 'FEMININ', 'F?MININ', 'FEMME', 'FEMALE' => 'F',
+            default => throw new RuntimeException('Genre invalide : '.$value.'. Valeurs accept?es : M, F.'),
+        };
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     */
+    protected function resolveBasicSchoolStatus(array $row): ?string
+    {
+        $value = $this->text($row, 'basicschoolstatus');
+        if ($value === null) {
+            return null;
+        }
+
+        $normalized = mb_strtolower(trim($value));
+
+        return match ($normalized) {
+            'en_cours', 'en cours', 'encours' => 'en_cours',
+            'diplome', 'dipl?m?', 'dipl?m?e', 'diplomee' => 'diplome',
+            default => throw new RuntimeException('Statut ?cole de base invalide : '.$value.'. Valeurs accept?es : en_cours, diplome.'),
+        };
+    }
+
     protected function text(array $row, string $key): ?string
     {
         $value = $row[$key] ?? null;

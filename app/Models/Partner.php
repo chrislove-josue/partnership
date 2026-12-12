@@ -10,6 +10,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Partner extends Model
 {
     /** @var array<string, string> */
+    public const TITLES = [
+        'Pasteur' => 'Pasteur',
+        'Diacre' => 'Diacre',
+        'Diaconesse' => 'Diaconesse',
+        'Frère' => 'Frère',
+        'Soeur' => 'Soeur',
+        'Mr' => 'Mr',
+        'Mme' => 'Mme',
+    ];
+
+    /** @var array<string, string> */
     public const GENDERS = [
         'M' => 'Masculin',
         'F' => 'Féminin',
@@ -22,6 +33,7 @@ class Partner extends Model
     ];
 
     protected $fillable = [
+        'title',
         'user_id',
         'first_name',
         'last_name',
@@ -63,7 +75,9 @@ class Partner extends Model
 
     public function getFullNameAttribute(): string
     {
-        return trim("{$this->first_name} {$this->last_name}");
+        $name = trim("{$this->first_name} {$this->last_name}");
+
+        return trim(($this->title ? $this->title.' ' : '').$name);
     }
 
     public function church(): BelongsTo

@@ -26,6 +26,12 @@ class PartnerForm
                 Section::make('Identité')
                     ->columns(2)
                     ->schema([
+                        Select::make('title')
+                            ->label('Titre')
+                            ->options(Partner::TITLES)
+                            ->placeholder('Sélectionner un titre')
+                            ->searchable()
+                            ->preload(),
                         TextInput::make('last_name')
                             ->label('Nom')
                             ->required()

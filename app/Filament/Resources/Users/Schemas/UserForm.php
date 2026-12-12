@@ -74,7 +74,7 @@ class UserForm
                         $set('handle_kc', $partner->handle_kc);
                         $set('assigned_church_id', $partner->church_id);
                     })
-                    ->dehydrated(false)
+                    ->dehydrated(fn (string $operation): bool => $operation === 'create')
                     ->visible(fn (string $operation): bool => $operation === 'create')
                     ->columnSpanFull(),
                 TextInput::make('name')

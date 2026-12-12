@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 namespace App\Services\Import;
 
@@ -35,12 +35,12 @@ class ImportTemplateGenerator
 
     public function toXlsx(bool $withDonation = true): string
     {
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle($withDonation ? 'Dons' : 'Partenaires');
 
         $headers = array_column(self::COLUMNS, 0);
-        $lastColumn = $sheet->getCellByColumnAndRow(count($headers), 1)->getColumn();
+        $lastColumn = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex(count($headers));
         $sheet->fromArray($headers, null, 'A1');
         $sheet->getStyle("A1:{$lastColumn}1")->applyFromArray([
             'font' => ['bold' => true, 'color' => ['argb' => 'FFFFFFFF']],

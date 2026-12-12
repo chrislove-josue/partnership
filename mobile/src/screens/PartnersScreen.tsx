@@ -294,7 +294,7 @@ export function PartnersScreen() {
             <TextField label="Téléphone" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
             <Text style={styles.help}>Plusieurs personnes peuvent partager le même numéro.</Text>
             <TextField label="Identifiant KingsChat (handle KC)" value={handleKc} onChangeText={setHandleKc} />
-            <TextField label="Adresse" value={address} onChangeText={setAddress} />
+            <TextField label="Localité ou quartier" value={address} onChangeText={setAddress} />
 
             <SectionTitle>Vie dans l’église</SectionTitle>
             <SelectField label="Église" value={churchId} options={churchOptions} onChange={(value) => { setChurchId(value); setCelluleId(''); }} searchable />

@@ -67,7 +67,7 @@ class PartnerForm
                             ->maxLength(255)
                             ->unique(ignoreRecord: true),
                         TextInput::make('address')
-                            ->label('Adresse')
+                            ->label('Localité ou quartier')
                             ->maxLength(255)
                             ->columnSpanFull(),
                     ]),

@@ -50,7 +50,7 @@ class UserForm
                         return $query
                             ->get()
                             ->mapWithKeys(fn (Partner $partner): array => [
-                                $partner->id => trim(($partner->title ? $partner->title.' ' : '').$partner->full_name.' ('.($partner->church?->name ?? 'Sans église').')'),
+                                $partner->id => trim($partner->full_name.' ('.($partner->church?->name ?? 'Sans église').')'),
                             ])
                             ->all();
                     })
@@ -74,7 +74,7 @@ class UserForm
                         $set('handle_kc', $partner->handle_kc);
                         $set('assigned_church_id', $partner->church_id);
                     })
-                    ->dehydrated(fn (string $operation): bool => $operation === 'create')
+                    ->dehydrated(false)
                     ->visible(fn (string $operation): bool => $operation === 'create')
                     ->columnSpanFull(),
                 TextInput::make('name')

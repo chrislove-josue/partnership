@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 namespace App\Services\Import;
 
@@ -10,8 +10,9 @@ use Throwable;
 
 /**
  * Port de POST /api/partners/import.
- * Colonnes : firstName, lastName, email, phone, handleKC, churchName,
- * celluleName, address, birthdate, donationAmount, donationDate,
+ * Colonnes : title, firstName, lastName, email, phone, handleKC, churchName,
+ * celluleName, address, birthdate, gender, marriageAnniversary, baptized,
+ * baptismDate, basicSchoolStatus, donationAmount, donationDate,
  * donationCategoryName.
  */
 class PartnerImportService extends BaseImportService
@@ -66,6 +67,16 @@ class PartnerImportService extends BaseImportService
                     throw new RuntimeException('Date de naissance invalide : '.$row['birthdate']);
                 }
 
+                $marriageAnniversary = $this->helpers->parseDateFlexible($row['marriageanniversary'] ?? null);
+                if (! empty($row['marriageanniversary']) && ! $marriageAnniversary) {
+                    throw new RuntimeException('Date anniversaire de mariage invalide : '.$row['marriageanniversary']);
+                }
+
+                $baptismDate = $this->helpers->parseDateFlexible($row['baptismdate'] ?? null);
+                if (! empty($row['baptismdate']) && ! $baptismDate) {
+                    throw new RuntimeException('Date de baptême invalide : '.$row['baptismdate']);
+                }
+
                 $phone = $this->helpers->normalizePhone($row['phone'] ?? null);
                 $handleKC = $this->helpers->normalizeHandleKC($this->text($row, 'handlekc'));
 
@@ -76,6 +87,7 @@ class PartnerImportService extends BaseImportService
                 }
 
                 $data = [
+                    'title' => $this->resolveTitle($row),
                     'first_name' => $firstName,
                     'last_name' => $lastName,
                     'email' => $this->text($row, 'email'),
@@ -85,6 +97,11 @@ class PartnerImportService extends BaseImportService
                     'church_id' => $church->id,
                     'cellule_id' => $celluleId,
                     'birthdate' => $birthdate?->toDateString(),
+                    'gender' => $this->resolveGender($row),
+                    'marriage_anniversary' => $marriageAnniversary?->toDateString(),
+                    'baptized' => $this->helpers->parseBoolean($row['baptized'] ?? null),
+                    'baptism_date' => $baptismDate?->toDateString(),
+                    'basic_school_status' => $this->resolveBasicSchoolStatus($row),
                 ];
 
                 if ($partner) {

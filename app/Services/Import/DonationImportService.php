@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 namespace App\Services\Import;
 
@@ -73,6 +73,7 @@ class DonationImportService extends BaseImportService
                     }
 
                     $partner = Partner::create([
+                        'title' => $this->resolveTitle($row),
                         'first_name' => $firstName,
                         'last_name' => $lastName,
                         'email' => $this->text($row, 'email'),

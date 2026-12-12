@@ -36,7 +36,7 @@ class ListPartners extends ListRecords
                         ])
                         ->storeFiles(false)
                         ->required()
-                        ->helperText('Colonnes : firstName, lastName, email, phone, handleKC, churchName, celluleName, address, birthdate, donationAmount, donationDate, donationCategoryName.'),
+                        ->helperText('Colonnes : title, firstName, lastName, email, phone, handleKC, churchName, celluleName, address (localit?/quartier), birthdate, gender, marriageAnniversary, baptized, baptismDate, basicSchoolStatus, donationAmount, donationDate, donationCategoryName.'),
                 ])
                 ->modalHeading('Importer des partenaires')
                 ->modalSubmitActionLabel('Importer')

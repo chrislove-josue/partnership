@@ -103,7 +103,7 @@ class DonationAttributionTest extends TestCase
         $this->assertSame($this->churchB->id, $attribution->id);
     }
 
-    public function test_ministry_from_group_or_subgroup_partner_is_attributed_to_worship_church(): void
+    public function test_ministry_is_attributed_to_origin_church_even_when_it_is_a_group(): void
     {
         $groupPartner = Partner::create([
             'first_name' => 'Pasteur',
@@ -115,7 +115,8 @@ class DonationAttributionTest extends TestCase
         $attribution = app(DonationAttributionService::class)
             ->churchFor($groupPartner, $this->ministry, $this->churchA);
 
-        $this->assertSame($this->churchA->id, $attribution->id);
+        // L'église d'origine du partenaire (celle qu'il dirige) prime.
+        $this->assertSame($this->subGroupA->id, $attribution->id);
     }
 
     public function test_api_records_a_ministry_donation_for_a_visiting_partner(): void

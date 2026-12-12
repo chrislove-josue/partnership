@@ -4,20 +4,17 @@ namespace App\Policies;
 
 use App\Models\Role;
 use App\Models\User;
-use App\Services\ChurchAccessService;
 
 class RolePolicy
 {
-    public function __construct(private readonly ChurchAccessService $access) {}
-
     public function viewAny(User $user): bool
     {
-        return $this->access->canAccessAdminFeatures($user);
+        return $user->isSuperAdmin();
     }
 
     public function view(User $user, Role $role): bool
     {
-        return $this->access->canAccessAdminFeatures($user);
+        return $user->isSuperAdmin();
     }
 
     public function create(User $user): bool

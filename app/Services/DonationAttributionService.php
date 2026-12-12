@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\CategoryGroup;
+use App\Enums\ChurchType;
 use App\Models\CategoryDon;
 use App\Models\Church;
 use App\Models\Partner;
@@ -11,7 +12,8 @@ use App\Models\User;
 /**
  * Détermine l'église à créditer pour un don, selon la famille de catégorie :
  *  - Finances de l'église (et partenariat local) → église où le culte a eu lieu ;
- *  - Partenariat du ministère → église d'origine du partenaire.
+ *  - Partenariat du ministère → église d'origine du partenaire (sauf si c'est un
+ *    groupe/sous-groupe : le don est alors compté pour l'église du culte).
  */
 class DonationAttributionService
 {
@@ -20,7 +22,14 @@ class DonationAttributionService
     public function churchFor(Partner $partner, CategoryDon $category, Church $worship): Church
     {
         if ($category->group === CategoryGroup::MINISTRY_PARTNERSHIP && $partner->church) {
-            return $partner->church;
+            $origin = $partner->church;
+
+            // Les dons des pasteurs/partenaires rattachés à une église de groupe ou
+            // de sous-groupe doivent être comptés pour leur église (lieu du culte),
+            // et non pour l'église de groupe/sous-groupe.
+            if (! in_array($origin->type, [ChurchType::GROUP, ChurchType::SUB_GROUP], true)) {
+                return $origin;
+            }
         }
 
         return $worship;
